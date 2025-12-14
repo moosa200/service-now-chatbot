@@ -37,7 +37,8 @@ class ChatResponse(BaseModel):
     session_id: Optional[str] = Field(None, description="Session ID")
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest):
+def chat(request: ChatRequest):
+
     """
     Process a chat message and return AI-generated response
     
