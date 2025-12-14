@@ -1,4 +1,6 @@
 import boto3
+import time
+import random
 import json
 import logging
 from typing import List, Dict, Optional
@@ -238,37 +240,44 @@ ANSWER:"""
             })
             
             # STEP 6: Generate response with Claude
-            try:
-                # Extract model ID from ARN (handle both formats)
-                model_id = settings.BEDROCK_MODEL_ARN
-                if 'foundation-model/' in model_id:
-                    model_id = model_id.split('foundation-model/')[-1]
-                
-                response = self.bedrock_runtime.converse(
-                    modelId=model_id,
-                    messages=messages,
-                    inferenceConfig={
-                        "maxTokens": 2000,
-                        "temperature": 0.3,  # Lower for factual responses
-                        "topP": 0.9
-                    }
-                )
-            except ClientError as e:
-                error_code = e.response['Error']['Code']
-                logger.error(f"Bedrock converse failed ({error_code}): {str(e)}")
-                
-                if error_code == 'ValidationException':
-                    raise ValueError(f"Invalid model ID: {model_id}")
-                elif error_code == 'ThrottlingException':
-                    raise RuntimeError("Bedrock API rate limit exceeded. Please retry.")
-                else:
-                    raise
-            
-            # Extract answer
-            answer = response['output']['message']['content'][0]['text']
-            
+            max_retries = 3
+            response = None
+
+            for attempt in range(max_retries):
+                try:
+                    response = self.bedrock_runtime.converse(
+                        modelId=settings.BEDROCK_MODEL_ARN,  # FULL ARN
+                        messages=messages,
+                        inferenceConfig={
+                            "maxTokens": 1200,
+                            "temperature": 0.3,
+                            "topP": 0.9
+                        }
+                    )
+                    break  # success
+
+                except ClientError as e:
+                    error_code = e.response["Error"]["Code"]
+
+                    if error_code == "ThrottlingException" and attempt < max_retries - 1:
+                        wait_time = (2 ** attempt) + random.uniform(0.1, 0.5)
+                        logger.warning(
+                            f"Bedrock throttled. Retrying in {wait_time:.2f}s..."
+                        )
+                        time.sleep(wait_time)
+                    else:
+                        raise RuntimeError(
+                            f"Bedrock error ({error_code}): {str(e)}"
+                        )
+
+            if response is None:
+                raise RuntimeError("Failed to get response from Bedrock after retries")
+
+            # STEP 7: Extract answer
+            answer = response["output"]["message"]["content"][0]["text"]
+
             logger.info(f"Response generated successfully with {len(sources)} sources")
-            
+
             return {
                 "answer": answer,
                 "sources": sources,
@@ -276,7 +285,10 @@ ANSWER:"""
                     "documents_used": len(context_parts),
                     "documents_retrieved": len(retrieval_results),
                     "relevance_threshold": relevance_threshold,
-                    "average_score": sum(s['score'] for s in sources) / len(sources) if sources else 0
+                    "average_score": (
+                        sum(s["score"] for s in sources) / len(sources)
+                        if sources else 0
+                    )
                 }
             }
             
