@@ -62,11 +62,3 @@ async def global_exception_handler(request, exc):
         }
     )
 
-if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run(
-        "app.main:app",
-        host=settings.API_HOST,
-        port=settings.API_PORT,
-        reload=True
-    )

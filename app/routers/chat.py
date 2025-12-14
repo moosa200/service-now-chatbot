@@ -37,8 +37,7 @@ class ChatResponse(BaseModel):
     session_id: Optional[str] = Field(None, description="Session ID")
 
 @router.post("/chat", response_model=ChatResponse)
-def chat(request: ChatRequest):
-
+async def chat(request: ChatRequest):
     """
     Process a chat message and return AI-generated response
     
@@ -54,8 +53,9 @@ def chat(request: ChatRequest):
         # Convert chat history to dict format
         chat_history_dict = [msg.dict() for msg in request.chat_history]
         
-        # Get response from Bedrock
-        response = await bedrock_service.generate_response(
+        # Get response from Bedrock - NOTE: bedrock_service methods are NOT async
+        # So we don't use await here
+        response = bedrock_service.generate_response(
             question=request.question,
             chat_history=chat_history_dict
         )
@@ -102,7 +102,8 @@ async def list_documents():
     List all documents in the S3 bucket
     """
     try:
-        documents = await s3_service.list_documents()
+        # S3 service methods are also NOT async
+        documents = s3_service.list_documents()
         return {
             "documents": documents,
             "count": len(documents)
@@ -123,7 +124,8 @@ async def sync_knowledge_base():
     """
     try:
         logger.info("Triggering knowledge base sync")
-        result = await bedrock_service.sync_knowledge_base()
+        # Bedrock service methods are NOT async
+        result = bedrock_service.sync_knowledge_base()
         return result
     except Exception as e:
         logger.error(f"Error syncing knowledge base: {str(e)}", exc_info=True)
