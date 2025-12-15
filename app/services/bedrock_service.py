@@ -9,6 +9,25 @@ from utils.config import settings
 
 logger = logging.getLogger(__name__)
 
+def is_conversational(question: str) -> bool:
+    conversational_phrases = [
+        "hi",
+        "hello",
+        "hey",
+        "how are you",
+        "how r you",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "who are you",
+        "what can you do",
+        "help"
+    ]
+
+    q = question.lower().strip()
+    return any(phrase in q for phrase in conversational_phrases)
+
+
 class BedrockService:
     """Enhanced service for interacting with AWS Bedrock with improved RAG"""
     
@@ -126,6 +145,19 @@ class BedrockService:
         """
         try:
             logger.info(f"Generating response for question: {question[:100]}...")
+
+            if is_conversational(question):
+                return {
+                    "answer": (
+                        "I'm doing well, thanks for asking 😊 "
+                        "I'm here to help with ServiceNow procedures, complaints, "
+                        "and escalation processes. Just ask whenever you're ready."
+                    ),
+                    "sources": [],
+                    "metadata": {
+                        "type": "conversation"
+                    }
+            }
             
             # STEP 1: Retrieve relevant documents
             try:
@@ -225,7 +257,7 @@ CONTEXT FROM KNOWLEDGE BASE:
 QUESTION: {question}
 
 INSTRUCTIONS:
-1. Answer using ONLY the information in the context above
+1. Answer using ONLY the information in the context above.
 2. Cite specific documents when using information (e.g., "According to Document 1...")
 3. If context lacks information, clearly state what's missing
 4. Be specific and cite which documents support your claims
