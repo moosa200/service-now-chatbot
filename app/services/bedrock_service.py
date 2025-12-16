@@ -197,6 +197,8 @@ class BedrockService:
     # Main public method
     # -------------------------
 
+    
+
     def generate_response(
         self,
         question: str,
@@ -204,31 +206,18 @@ class BedrockService:
         session_id: Optional[str] = None,
         num_results: int = 5
     ) -> Dict:
-
         try:
-            logger.info(f"User question: {question}")
-
-            # 1️⃣ Handle greetings early
+            # 1. Handle Greetings (Stateless)
             if is_conversational(question):
                 return {
-                    "answer": (
-                        "Hello! 👋 I'm your ServiceNow Assistant. "
-                        "How can I help you today?"
-                    ),
+                    "answer": "Hello! 👋 I'm your ServiceNow Assistant. How can I help you today?",
                     "sources": [],
-                    "metadata": {"type": "conversational"}
+                    "metadata": {"type": "conversational", "session_id": session_id}
                 }
 
-            # 2️⃣ Rewrite query like KB Test UI
-            expanded_question = self._expand_question(question, chat_history)
-            logger.info(f"Expanded query: {expanded_question}")
-
-            # 3️⃣ Retrieve sources FIRST
-            sources = self._retrieve_sources(expanded_question, num_results)
-
-            # 4️⃣ Build retrieve_and_generate request
+            # 2. Build Base Request
             request_params = {
-                "input": {"text": expanded_question},
+                "input": {"text": question}, # Send raw question (let AWS handle context)
                 "retrieveAndGenerateConfiguration": {
                     "type": "KNOWLEDGE_BASE",
                     "knowledgeBaseConfiguration": {
@@ -242,16 +231,16 @@ class BedrockService:
                         "generationConfiguration": {
                             "inferenceConfig": {
                                 "textInferenceConfig": {
-                                    "maxTokens": 512,
-                                    "temperature": 0.3,
-                                    "topP": 0.9
+                                    "maxTokens": 600,
+                                    "temperature": 0.1, # Lower temp for more factual memory
                                 }
                             },
                             "promptTemplate": {
                                 "textPromptTemplate": (
-                                    self._build_system_prompt()
-                                    + "\n\n$search_results$\n\n"
-                                    "Question: $query$\n\nAnswer:"
+                                    self._build_system_prompt() 
+                                    + "\n\nSearch Results:\n$search_results$\n\n"
+                                    "User: $query$\n"
+                                    "Assistant:"
                                 )
                             }
                         }
@@ -259,33 +248,52 @@ class BedrockService:
                 }
             }
 
-            if session_id and session_id.startswith("bedrock:"):
+            # 3. Session Tracer & Handshaking
+            # Handles cases where frontend sends "null" as a string
+            if session_id and str(session_id).lower() != "null":
                 request_params["sessionId"] = session_id
+                logger.info(f"🔗 [SESSION TRACER] Reusing existing AWS Session: {session_id}")
+            else:
+                logger.info("🆕 [SESSION TRACER] Starting fresh AWS Session")
 
-            # 5️⃣ Generate answer
-            response = self.bedrock_agent_runtime.retrieve_and_generate(
-                **request_params
-            )
-
+            # 4. Invoke AWS Bedrock
+            response = self.bedrock_agent_runtime.retrieve_and_generate(**request_params)
+            
+            # 5. Extract results
             answer = response["output"]["text"]
+            aws_session_id = response.get("sessionId")
+            sources = []
+            seen_uris = set()
+            
+            # Parse citations if AWS provided them
+            if "citations" in response:
+                for citation in response["citations"]:
+                    for ref in citation.get("retrievedReferences", []):
+                        uri = self._extract_uri_from_location(ref.get("location", {}))
+                        if uri and uri not in seen_uris:
+                            seen_uris.add(uri)
+                            # Fallback score if not provided
+                            score = ref.get("metadata", {}).get("score") or 0.0
+                            sources.append({"uri": uri, "score": float(score)})
 
+            # 6. Fallback Retrieval (Crucial for UI 'Source' boxes)
+            if not sources:
+                logger.info("⚠️ No citations in response, fetching docs manually for UI.")
+                sources = self._retrieve_sources(question, num_results)
+
+            # 7. Final Payload for Frontend
             return {
                 "answer": answer,
                 "sources": sources,
                 "metadata": {
-                    "documents_used": len(sources),
-                    "session_id": response.get("sessionId")
+                    "session_id": aws_session_id, # Sent back to frontend
+                    "is_follow_up": True if session_id else False
                 }
             }
 
-        except (ClientError, BotoCoreError) as e:
-            logger.error("AWS error", exc_info=True)
-            raise RuntimeError(f"AWS service error: {e}")
-
         except Exception as e:
-            logger.error("Unexpected error", exc_info=True)
+            logger.error(f"Generate Response Error: {e}", exc_info=True)
             raise
-
     # -------------------------
     # KB sync (unchanged)
     # -------------------------

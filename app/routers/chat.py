@@ -27,11 +27,14 @@ class ChatResponse(BaseModel):
 @router.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(payload: ChatRequest):
     try:
+        # Pass the session_id from the payload to the service
         result = bedrock_service.generate_response(
             question=payload.question,
             chat_history=payload.chat_history,
-            session_id=payload.session_id
+            session_id=payload.session_id  # Ensure this is passed
         )
+        
+        # FastAPI will include the session_id in the 'metadata' of ChatResponse
         return result
     except Exception as e:
         logger.error(f"Chat error: {str(e)}", exc_info=True)
