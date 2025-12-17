@@ -1,4 +1,5 @@
 import boto3
+import asyncio
 import time
 import random
 import logging
@@ -199,7 +200,7 @@ class BedrockService:
 
     
 
-    def generate_response(
+    async def generate_response(
         self,
         question: str,
         chat_history: Optional[List[Dict]] = None,
@@ -250,14 +251,21 @@ class BedrockService:
 
             # 3. Session Tracer & Handshaking
             # Handles cases where frontend sends "null" as a string
-            if session_id and str(session_id).lower() != "null":
-                request_params["sessionId"] = session_id
-                logger.info(f"🔗 [SESSION TRACER] Reusing existing AWS Session: {session_id}")
+            clean_session_id = None
+            if session_id and str(session_id).lower() != "null" and str(session_id).strip() != "":
+                clean_session_id = session_id
+
+            if clean_session_id:
+                request_params["sessionId"] = clean_session_id
+                logger.info(f"🔗 [SESSION TRACER] Reusing Session: {clean_session_id}")
             else:
-                logger.info("🆕 [SESSION TRACER] Starting fresh AWS Session")
+                logger.info("🆕 [SESSION TRACER] Starting FRESH Session")
 
             # 4. Invoke AWS Bedrock
-            response = self.bedrock_agent_runtime.retrieve_and_generate(**request_params)
+            response = await asyncio.to_thread(
+                self.bedrock_agent_runtime.retrieve_and_generate, 
+                **request_params
+            )
             
             # 5. Extract results
             answer = response["output"]["text"]
@@ -279,14 +287,15 @@ class BedrockService:
             # 6. Fallback Retrieval (Crucial for UI 'Source' boxes)
             if not sources:
                 logger.info("⚠️ No citations in response, fetching docs manually for UI.")
-                sources = self._retrieve_sources(question, num_results)
+                # Also wrap this since _retrieve_sources uses boto3
+                sources = await asyncio.to_thread(self._retrieve_sources, question, num_results)
 
             # 7. Final Payload for Frontend
             return {
                 "answer": answer,
                 "sources": sources,
-                "metadata": {
-                    "session_id": aws_session_id, # Sent back to frontend
+                "session_id": aws_session_id,  # Move this to the top level
+                "metadata": {                  # Keep other meta here if you want
                     "is_follow_up": True if session_id else False
                 }
             }

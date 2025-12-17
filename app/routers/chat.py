@@ -1,41 +1,26 @@
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-from typing import List, Dict, Optional
-import logging
-
+# Use absolute imports
+from app.models.chat import ChatRequest, ChatResponse
 from app.services.bedrock_service import BedrockService
 
-logger = logging.getLogger(__name__)
-
 router = APIRouter()
-
 bedrock_service = BedrockService()
 
-
-class ChatRequest(BaseModel):
-    question: str
-    chat_history: Optional[List[Dict]] = []
-    session_id: Optional[str] = None
-
-
-class ChatResponse(BaseModel):
-    answer: str
-    sources: List[Dict]
-    metadata: Dict
-
-
 @router.post("/chat", response_model=ChatResponse)
-async def chat_endpoint(payload: ChatRequest):
+async def chat_endpoint(request: ChatRequest):
     try:
-        # Pass the session_id from the payload to the service
-        result = bedrock_service.generate_response(
-            question=payload.question,
-            chat_history=payload.chat_history,
-            session_id=payload.session_id  # Ensure this is passed
+        # 1. We MUST 'await' the async service call
+        response = await bedrock_service.generate_response(
+            question=request.question,
+            chat_history=request.chat_history,
+            session_id=request.session_id
         )
         
-        # FastAPI will include the session_id in the 'metadata' of ChatResponse
-        return result
+        # 2. Return the dictionary (FastAPI handles the Pydantic conversion)
+        return response
+        
     except Exception as e:
-        logger.error(f"Chat error: {str(e)}", exc_info=True)
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.error(f"Chat Router Error: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
