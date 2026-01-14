@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     S3_BUCKET_NAME: str = "cc-chatbot-processes"
     
     # Bedrock Configuration
-    KNOWLEDGE_BASE_ID: str = ""
+    KNOWLEDGE_BASE_ID: str = "TOYRUHOKPI"
     DATA_SOURCE_ID: str = ""
     BEDROCK_MODEL_ARN: str = "arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"
     
