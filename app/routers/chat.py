@@ -12,7 +12,6 @@ async def chat_endpoint(request: ChatRequest):
         # 1. We MUST 'await' the async service call
         response = await bedrock_service.generate_response(
             question=request.question,
-            chat_history=request.chat_history,
             session_id=request.session_id
         )
         

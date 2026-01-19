@@ -282,8 +282,6 @@
 let sessionId = null;
 const API_URL = "/api/v1/chat";
 
-let chatHistory = [];
-
 async function sendQuestion() {
     const questionInput = document.getElementById("question");
     const sendBtn = document.getElementById("sendBtn");
@@ -304,8 +302,7 @@ async function sendQuestion() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 question: question,
-                chat_history: chatHistory, 
-                session_id: sessionId // 1. Send the stored ID
+                session_id: sessionId
             })
         });
 
@@ -317,8 +314,6 @@ async function sendQuestion() {
 
         const data = await response.json();
 
-
-        // 2. IMPORTANT: Save the sessionId returned by the server
         if (data.session_id) {
             sessionId = data.session_id;
             console.log("✅ Session ID Saved:", sessionId);
@@ -329,24 +324,13 @@ async function sendQuestion() {
         const answer = data.answer;
         const sources = data.sources || [];
 
-        console.log("🔍 Sources Array:", sources); // Is this empty [] in the console?
+        console.log("🔍 Sources Array:", sources);
 
-        // Add answer (clean, no quality banner)
         addMessage(answer, "bot");
 
-        // ✅ ALWAYS update chat history
-chatHistory.push({ role: "user", content: question });
-chatHistory.push({ role: "assistant", content: answer });
-
-// keep last 20 messages only
-if (chatHistory.length > 20) {
-    chatHistory = chatHistory.slice(-20);
-}
-
-// show sources if available
-if (sources && sources.length > 0) {
-    addSourcesMessage(sources);
-}
+        if (sources && sources.length > 0) {
+            addSourcesMessage(sources);
+        }
 
     } catch (error) {
         thinkingMsg.remove();
@@ -393,7 +377,6 @@ function addSourcesMessage(sources) {
     const msg = document.createElement("div");
     msg.className = "message bot";
     
-    // Simple source list without scores
     const sourcesHtml = sources.map((source, idx) => {
         const filename = getFileName(source.uri);
         
@@ -434,8 +417,7 @@ function scrollToBottom() {
 
 function clearChat() {
     if (confirm("Clear all chat history?")) {
-        chatHistory = [];
-        sessionId = null; // <--- ADD THIS LINE TO START A TOTALLY NEW SESSION
+        sessionId = null;
         document.getElementById("messages").innerHTML = "";
         addMessage("Chat history and session cleared. How can I help you today?", "bot");
     }
