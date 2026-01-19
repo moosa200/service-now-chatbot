@@ -289,9 +289,6 @@ async function sendQuestion() {
     
     if (!question) return;
 
-    questionInput.disabled = true;
-    sendBtn.disabled = true;
-
     addMessage(question, "user");
     const thinkingMsg = addThinkingMessage();
     questionInput.value = "";
@@ -337,8 +334,6 @@ async function sendQuestion() {
         console.error("❌ Error:", error);
         addMessage("❌ Error: " + error.message, "error");
     } finally {
-        questionInput.disabled = false;
-        sendBtn.disabled = false;
         questionInput.focus();
     }
 }
