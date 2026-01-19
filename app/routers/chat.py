@@ -1,21 +1,37 @@
-from fastapi import APIRouter, HTTPException
-# Use absolute imports
+from fastapi import APIRouter, HTTPException, Depends, status
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
+import secrets
+
 from app.models.chat import ChatRequest, ChatResponse
 from app.services.bedrock_service import BedrockService
 
 router = APIRouter()
 bedrock_service = BedrockService()
+security = HTTPBasic()
+
+def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
+    correct_username = secrets.compare_digest(credentials.username, "admin")
+    correct_password = secrets.compare_digest(credentials.password, "servicenow345")
+    
+    if not (correct_username and correct_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid credentials",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    return credentials.username
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat_endpoint(request: ChatRequest):
+async def chat_endpoint(
+    request: ChatRequest, 
+    username: str = Depends(verify_credentials)
+):
     try:
-        # 1. We MUST 'await' the async service call
         response = await bedrock_service.generate_response(
             question=request.question,
             session_id=request.session_id
         )
         
-        # 2. Return the dictionary (FastAPI handles the Pydantic conversion)
         return response
         
     except Exception as e:
