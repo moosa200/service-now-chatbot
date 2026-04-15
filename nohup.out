@@ -1,0 +1,292 @@
+INFO:     Started server process [755461]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     119.160.81.47:32940 - "GET /static/chat.html HTTP/1.1" 304 Not Modified
+INFO:     119.160.81.47:32940 - "GET /static/chat.html HTTP/1.1" 304 Not Modified
+2026-02-11 10:33:47,006 - app.services.bedrock_service - INFO - 🆕 [SESSION TRACER] Starting FRESH Session
+2026-02-11 10:33:51,194 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:33:51,588 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=397, has_content=True
+2026-02-11 10:33:51,589 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=1325, has_content=True
+2026-02-11 10:33:51,589 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=913, has_content=True
+2026-02-11 10:33:51,589 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=658, has_content=True
+2026-02-11 10:33:51,589 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=0, has_content=False
+INFO:     119.160.81.47:48381 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:33:51,664 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-33-51-590.json
+INFO:     119.160.81.47:50737 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     119.160.81.47:50737 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     154.91.164.50:62434 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     154.91.164.50:62434 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     119.160.81.46:36158 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     119.160.81.46:36158 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+2026-02-11 10:44:24,662 - app.services.bedrock_service - INFO - 🆕 [SESSION TRACER] Starting FRESH Session
+2026-02-11 10:44:28,500 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:44:29,005 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=1225, has_content=True
+2026-02-11 10:44:29,005 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-11 10:44:29,005 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:44:29,005 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=1212, has_content=True
+2026-02-11 10:44:29,005 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=0, has_content=False
+INFO:     119.160.81.46:33334 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:44:29,081 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-44-29-006.json
+2026-02-11 10:45:23,103 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 4eeeb4e5-1abf-46b9-91ab-e09eaa1cb465
+2026-02-11 10:45:26,979 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:45:27,321 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=2281, has_content=True
+2026-02-11 10:45:27,321 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=2293, has_content=True
+2026-02-11 10:45:27,321 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=2293, has_content=True
+INFO:     119.160.81.46:58043 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:45:27,400 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-45-27-322.json
+2026-02-11 10:54:05,017 - app.services.bedrock_service - INFO - 🆕 [SESSION TRACER] Starting FRESH Session
+2026-02-11 10:54:10,664 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:54:11,194 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-11 10:54:11,194 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-11 10:54:11,194 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:54:11,194 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=1225, has_content=True
+INFO:     119.160.81.46:42724 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:54:11,275 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-54-11-195.json
+2026-02-11 10:54:32,642 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 10:54:36,477 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:54:36,914 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-11 10:54:36,914 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=1925, has_content=True
+2026-02-11 10:54:36,914 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=2281, has_content=True
+2026-02-11 10:54:36,914 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=2293, has_content=True
+2026-02-11 10:54:36,914 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=2293, has_content=True
+INFO:     119.160.81.46:35358 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:54:36,984 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-54-36-915.json
+2026-02-11 10:54:48,619 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 10:54:52,292 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:54:52,742 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=2281, has_content=True
+2026-02-11 10:54:52,742 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=1076, has_content=True
+2026-02-11 10:54:52,742 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:54:52,742 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=2293, has_content=True
+2026-02-11 10:54:52,742 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=2293, has_content=True
+INFO:     119.160.81.46:57066 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:54:52,811 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-54-52-743.json
+2026-02-11 10:55:20,068 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 10:55:24,038 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:55:24,627 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=2281, has_content=True
+2026-02-11 10:55:24,627 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-11 10:55:24,627 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:55:24,628 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=0, has_content=False
+2026-02-11 10:55:24,628 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=2293, has_content=True
+INFO:     119.160.81.46:62987 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:55:24,708 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-55-24-628.json
+2026-02-11 10:56:02,018 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 10:56:08,248 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:56:08,703 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=1225, has_content=True
+2026-02-11 10:56:08,703 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=1497, has_content=True
+2026-02-11 10:56:08,703 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:56:08,703 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=0, has_content=False
+2026-02-11 10:56:08,703 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=1212, has_content=True
+INFO:     119.160.81.46:33624 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:56:08,776 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-56-08-704.json
+2026-02-11 10:56:56,272 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 10:57:00,046 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:57:00,739 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-11 10:57:00,739 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=1497, has_content=True
+2026-02-11 10:57:00,740 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:57:00,740 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=1593, has_content=True
+2026-02-11 10:57:00,740 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=1246, has_content=True
+INFO:     119.160.81.46:53099 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:57:00,817 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-57-00-740.json
+2026-02-11 10:58:17,503 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 10:58:22,596 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:58:22,984 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=1225, has_content=True
+2026-02-11 10:58:22,985 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=1497, has_content=True
+2026-02-11 10:58:22,985 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:58:22,985 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=1212, has_content=True
+INFO:     119.160.81.46:38750 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:58:23,056 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-58-22-985.json
+2026-02-11 10:59:11,913 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 10:59:16,251 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 10:59:17,096 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-11 10:59:17,096 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-11 10:59:17,096 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 10:59:17,096 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=0, has_content=False
+2026-02-11 10:59:17,096 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=0, has_content=False
+INFO:     119.160.81.46:42736 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 10:59:17,169 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/10-59-17-096.json
+2026-02-11 11:00:44,264 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 014630e9-2868-49f2-a0af-6ca95d63c30c
+2026-02-11 11:00:50,435 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-11 11:00:51,138 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-11 11:00:51,138 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-11 11:00:51,138 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-11 11:00:51,138 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=0, has_content=False
+2026-02-11 11:00:51,138 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=0, has_content=False
+INFO:     119.160.81.46:63472 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-11 11:00:51,231 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-11/11-00-51-139.json
+WARNING:  Invalid HTTP request received.
+INFO:     94.231.206.8:52083 - "GET / HTTP/1.1" 200 OK
+INFO:     204.76.203.18:51082 - "GET / HTTP/1.1" 200 OK
+INFO:     204.76.203.18:37648 - "GET /bins/ HTTP/1.1" 404 Not Found
+INFO:     204.76.203.18:45972 - "GET /bin/ HTTP/1.1" 404 Not Found
+INFO:     204.76.203.18:60134 - "GET /backup/ HTTP/1.1" 404 Not Found
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+INFO:     45.156.129.52:54509 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     195.184.76.209:34093 - "GET / HTTP/1.1" 200 OK
+INFO:     52.102.16.133:21615 - "HEAD /static/chat.html HTTP/1.1" 200 OK
+INFO:     119.160.81.46:43208 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     119.160.81.46:43208 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     48.209.223.107:36224 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     48.209.223.107:36224 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+2026-02-12 05:38:21,135 - app.services.bedrock_service - INFO - 🆕 [SESSION TRACER] Starting FRESH Session
+2026-02-12 05:38:23,979 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-12 05:38:24,509 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-12 05:38:24,509 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-12 05:38:24,509 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+INFO:     119.160.81.46:37433 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-12 05:38:24,583 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-12/05-38-24-510.json
+2026-02-12 05:41:43,431 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 112bc77d-e0f2-4ba1-a0f3-1184fcfbe5af
+2026-02-12 05:41:49,120 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-12 05:41:49,638 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-12 05:41:49,638 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=263, has_content=True
+2026-02-12 05:41:49,638 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=263, has_content=True
+2026-02-12 05:41:49,638 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=0, has_content=False
+2026-02-12 05:41:49,638 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=1225, has_content=True
+INFO:     119.160.81.46:34083 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-12 05:41:49,706 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-12/05-41-49-639.json
+INFO:     94.231.206.7:56507 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     119.160.81.47:37605 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     45.156.129.73:35297 - "GET / HTTP/1.1" 200 OK
+INFO:     45.156.129.70:36460 - "POST /mcp HTTP/1.1" 404 Not Found
+INFO:     45.156.129.70:36460 - "GET /sse HTTP/1.1" 404 Not Found
+INFO:     45.156.129.72:43475 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     146.190.146.67:56136 - "GET / HTTP/1.1" 200 OK
+INFO:     146.190.146.67:56152 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     162.142.125.216:30398 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     162.142.125.216:51566 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     162.142.125.216:51586 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     162.142.125.216:33858 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     162.142.125.216:33944 - "GET /robots.txt HTTP/1.1" 404 Not Found
+INFO:     16.58.56.214:52238 - "GET / HTTP/1.1" 200 OK
+INFO:     16.58.56.214:55944 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+INFO:     45.156.129.131:44377 - "GET / HTTP/1.1" 200 OK
+INFO:     103.203.57.20:53316 - "GET / HTTP/1.1" 200 OK
+INFO:     199.45.154.144:49014 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     199.45.154.144:36420 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     199.45.154.144:36444 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     199.45.154.144:36450 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     199.45.154.144:19000 - "GET /security.txt HTTP/1.1" 404 Not Found
+INFO:     103.203.57.20:37244 - "GET / HTTP/1.1" 200 OK
+INFO:     66.132.153.141:64604 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     66.132.153.141:39894 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     66.132.153.141:40504 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     66.132.153.141:5160 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     66.132.153.141:64462 - "GET /.well-known/security.txt HTTP/1.1" 404 Not Found
+INFO:     204.76.203.18:36030 - "GET / HTTP/1.1" 200 OK
+INFO:     204.76.203.18:57486 - "GET /bins/ HTTP/1.1" 404 Not Found
+INFO:     204.76.203.18:38286 - "GET /bin/ HTTP/1.1" 404 Not Found
+INFO:     204.76.203.18:39420 - "GET /backup/ HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET / HTTP/1.1" 200 OK
+INFO:     45.135.193.11:31640 - "GET /.env HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET /.env.local HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET /.env.staging HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET /.env.production HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET /.env.development HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET /.aws/credentials HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET /app/.env HTTP/1.1" 404 Not Found
+INFO:     45.135.193.11:31640 - "GET /config.json HTTP/1.1" 404 Not Found
+INFO:     87.236.176.242:36433 - "GET / HTTP/1.1" 200 OK
+INFO:     57.151.98.114:44430 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     199.45.154.156:52110 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     199.45.154.156:20010 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     199.45.154.156:20024 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     199.45.154.156:46092 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     199.45.154.156:11824 - "GET /robots.txt HTTP/1.1" 404 Not Found
+INFO:     66.132.153.139:16736 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     66.132.153.139:58492 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     66.132.153.139:58510 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     66.132.153.139:1748 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     66.132.153.139:1780 - "GET /.well-known/security.txt HTTP/1.1" 404 Not Found
+INFO:     205.210.31.91:59348 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+INFO:     52.102.18.37:46388 - "HEAD /static/chat.html HTTP/1.1" 200 OK
+INFO:     52.102.18.21:49818 - "HEAD /static/chat.html HTTP/1.1" 200 OK
+INFO:     119.160.81.46:61508 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     119.160.81.46:61508 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     119.160.81.46:61508 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     72.145.83.89:11849 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     72.145.83.89:11850 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     119.160.81.46:62814 - "POST /api/v1/chat HTTP/1.1" 200 OK
+INFO:     119.160.81.46:42844 - "POST /api/v1/chat HTTP/1.1" 200 OK
+INFO:     119.160.81.46:42844 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-13 10:19:20,163 - app.services.bedrock_service - INFO - 🆕 [SESSION TRACER] Starting FRESH Session
+2026-02-13 10:19:22,433 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-13 10:19:22,861 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=9, has_content=True
+2026-02-13 10:19:22,861 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=9, has_content=True
+2026-02-13 10:19:22,861 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=9, has_content=True
+2026-02-13 10:19:22,861 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=9, has_content=True
+2026-02-13 10:19:22,861 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=9, has_content=True
+INFO:     119.160.81.46:37136 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-13 10:19:22,952 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-13/10-19-22-862.json
+INFO:     119.160.81.46:37136 - "POST /api/v1/chat HTTP/1.1" 200 OK
+INFO:     72.145.93.148:32960 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     72.145.93.148:32960 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     140.235.80.17:51252 - "GET / HTTP/1.1" 200 OK
+INFO:     140.235.80.17:51252 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     140.235.80.17:51252 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     140.235.80.17:51251 - "POST /api/v1/chat HTTP/1.1" 200 OK
+INFO:     140.235.80.17:51434 - "GET /static/styles.css.map HTTP/1.1" 404 Not Found
+2026-02-13 10:25:03,707 - app.services.bedrock_service - INFO - 🆕 [SESSION TRACER] Starting FRESH Session
+2026-02-13 10:25:08,304 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-13 10:25:08,817 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=397, has_content=True
+2026-02-13 10:25:08,817 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=1325, has_content=True
+2026-02-13 10:25:08,817 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=913, has_content=True
+2026-02-13 10:25:08,817 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=658, has_content=True
+2026-02-13 10:25:08,817 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=0, has_content=False
+INFO:     140.235.80.17:51860 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-13 10:25:08,887 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-13/10-25-08-818.json
+INFO:     140.235.80.17:51858 - "POST /api/v1/chat HTTP/1.1" 200 OK
+INFO:     140.235.80.17:50630 - "GET /static/chat.html HTTP/1.1" 200 OK
+INFO:     140.235.80.17:50630 - "GET /static/styles.css.map HTTP/1.1" 404 Not Found
+INFO:     140.235.80.17:50631 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+2026-02-13 10:28:25,260 - app.services.bedrock_service - INFO - 🆕 [SESSION TRACER] Starting FRESH Session
+2026-02-13 10:28:30,106 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-13 10:28:30,520 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=913, has_content=True
+2026-02-13 10:28:30,521 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=658, has_content=True
+2026-02-13 10:28:30,521 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=397, has_content=True
+2026-02-13 10:28:30,521 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=1325, has_content=True
+2026-02-13 10:28:30,521 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=0, has_content=False
+INFO:     140.235.80.17:50721 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-13 10:28:30,594 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-13/10-28-30-521.json
+2026-02-13 10:28:31,577 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 81e7a402-8116-4113-ad28-5432462e7d08
+2026-02-13 10:28:38,227 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-13 10:28:38,676 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=540, has_content=True
+2026-02-13 10:28:38,677 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-13 10:28:38,677 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=22, has_content=True
+2026-02-13 10:28:38,677 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=18, has_content=True
+2026-02-13 10:28:38,677 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=1205, has_content=True
+INFO:     140.235.80.17:50721 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-13 10:28:38,751 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-13/10-28-38-677.json
+2026-02-13 10:28:46,047 - app.services.bedrock_service - INFO - 🔗 [SESSION TRACER] Reusing Session: 81e7a402-8116-4113-ad28-5432462e7d08
+2026-02-13 10:28:52,364 - app.services.bedrock_service - INFO - ⚠️ No citations in response, fetching docs manually for UI.
+2026-02-13 10:28:52,996 - app.services.bedrock_service - INFO - 📊 Chunk 1: content_length=0, has_content=False
+2026-02-13 10:28:52,996 - app.services.bedrock_service - INFO - 📊 Chunk 2: content_length=0, has_content=False
+2026-02-13 10:28:52,996 - app.services.bedrock_service - INFO - 📊 Chunk 3: content_length=0, has_content=False
+2026-02-13 10:28:52,996 - app.services.bedrock_service - INFO - 📊 Chunk 4: content_length=0, has_content=False
+2026-02-13 10:28:52,996 - app.services.bedrock_service - INFO - 📊 Chunk 5: content_length=0, has_content=False
+INFO:     140.235.80.17:50832 - "POST /api/v1/chat HTTP/1.1" 200 OK
+2026-02-13 10:28:53,071 - app.services.bedrock_service - INFO - 💾 Logged to S3: s3://service-now-logs/user_query_logs/2026-02-13/10-28-52-997.json
+INFO:     140.235.80.17:51304 - "POST /api/v1/chat HTTP/1.1" 200 OK

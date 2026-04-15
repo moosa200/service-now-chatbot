@@ -10,8 +10,8 @@ bedrock_service = BedrockService()
 security = HTTPBasic()
 
 def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
-    correct_username = secrets.compare_digest(credentials.username, "admin")
-    correct_password = secrets.compare_digest(credentials.password, "servicenow345")
+    correct_username = secrets.compare_digest(credentials.username, "servicenow")
+    correct_password = secrets.compare_digest(credentials.password, "ser")
     
     if not (correct_username and correct_password):
         raise HTTPException(
@@ -23,7 +23,7 @@ def verify_credentials(credentials: HTTPBasicCredentials = Depends(security)):
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(
-    request: ChatRequest, 
+    request: ChatRequest,
     username: str = Depends(verify_credentials)
 ):
     try:
