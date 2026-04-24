@@ -6,10 +6,11 @@ import logging
 from app.routers import chat
 from utils.config import settings
 
-# Configure logging
+# Configure logging — force=True ensures this works even after uvicorn configures the root logger
 logging.basicConfig(
     level=getattr(logging, settings.LOG_LEVEL),
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    force=True
 )
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,14 @@ app.add_middleware(
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 # Include routers
 app.include_router(chat.router, prefix="/api/v1", tags=["chat"])
+
+@app.on_event("startup")
+async def configure_logging():
+    logging.basicConfig(
+        level=getattr(logging, settings.LOG_LEVEL),
+        format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+        force=True
+    )
 
 @app.get("/")
 async def root():

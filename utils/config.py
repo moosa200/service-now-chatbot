@@ -12,8 +12,8 @@ class Settings(BaseSettings):
     S3_BUCKET_NAME: str = "cc-chatbot-processes"
 
     # Bedrock Configuration
-    KNOWLEDGE_BASE_ID: str = "TOYRUHOKPI"
-    DATA_SOURCE_ID: str = ""
+    KNOWLEDGE_BASE_ID: str = "JRTREWC4MJ"
+    DATA_SOURCE_ID: str = "YLY8AI07VG"
     BEDROCK_MODEL_ARN: str = "arn:aws:bedrock:us-east-1:021891570137:inference-profile/us.anthropic.claude-sonnet-4-6-20251101-v1:0"
 
     # API Configuration

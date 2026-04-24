@@ -422,7 +422,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:14px;">
             <div class="status-dot"></div>
-            <button class="clear-btn" onclick="clearChat()">Clear</button>
+            <button class="clear-btn" onclick="clearChat()">New Topic</button>
         </div>
     </div>
 
@@ -443,6 +443,10 @@
 
 <script>
 let sessionId = null;
+let lastQueryTime = null;
+let sessionQueryCount = 0;
+const SESSION_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+const SESSION_MAX_QUERIES = 3;
 const API_URL = "/api/v1/chat";
 
 function autoResize(el) {
@@ -455,6 +459,18 @@ async function sendQuestion() {
     const btn = document.getElementById("sendBtn");
     const question = input.value.trim();
     if (!question) return;
+
+    // Auto-expire session after 5 minutes of inactivity or 6 queries
+    if (sessionId) {
+        const timedOut = lastQueryTime && (Date.now() - lastQueryTime > SESSION_TIMEOUT_MS);
+        const tooLong = sessionQueryCount >= SESSION_MAX_QUERIES;
+        if (timedOut || tooLong) {
+            sessionId = null;
+            sessionQueryCount = 0;
+            console.log(timedOut ? "Session expired: inactivity" : "Session expired: query limit reached");
+        }
+    }
+    lastQueryTime = Date.now();
 
     addUserMessage(question);
     const thinking = addThinking();
@@ -476,7 +492,10 @@ async function sendQuestion() {
         if (!res.ok) throw new Error(`API Error ${res.status}`);
 
         const data = await res.json();
-        if (data.session_id) sessionId = data.session_id;
+        if (data.session_id) {
+            sessionId = data.session_id;
+            sessionQueryCount++;
+        }
 
         addBotMessage(data.answer, data.sources || []);
 
@@ -510,8 +529,9 @@ function addBotMessage(text, sources) {
         const cards = sources.map((s, i) => {
             const isPrimary = s.is_primary === true;
             const name = getFileName(s.uri);
+            const href = s.url ? `href="${s.url}" target="_blank" rel="noopener noreferrer"` : '';
             return `
-                <div class="source-card ${isPrimary ? 'primary' : ''}">
+                <a class="source-card ${isPrimary ? 'primary' : ''}" ${href} style="text-decoration:none;">
                     <div class="source-rank">${i + 1}</div>
                     <div class="source-info">
                         <div class="source-name">
@@ -519,7 +539,7 @@ function addBotMessage(text, sources) {
                             ${isPrimary ? '<span class="primary-tag">Primary</span>' : ''}
                         </div>
                     </div>
-                </div>
+                </a>
             `;
         }).join('');
 
@@ -580,10 +600,12 @@ function scrollBottom() {
 }
 
 function clearChat() {
-    if (confirm("Clear all chat history?")) {
+    if (confirm("Start a new topic? This will reset the conversation.")) {
         sessionId = null;
+        sessionQueryCount = 0;
+        lastQueryTime = null;
         document.getElementById("messages").innerHTML = "";
-        addBotMessage("Chat cleared. How can I help you today?", []);
+        addBotMessage("Starting fresh! What would you like to know?", []);
     }
 }
 

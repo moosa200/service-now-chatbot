@@ -1,0 +1,20 @@
+{"query": "device issuance process", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "generic_short"}
+{"query": "bolton", "expected_source": "5__GSM_Control_Bolt_Ons.pdf", "category": "generic_short"}
+{"query": "base plans", "expected_source": "GSM_Bolton_Bundles_Package_plans.xlsx", "category": "generic_short"}
+{"query": "how to issue device", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "generic_short"}
+{"query": "DOI process", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "generic_short"}
+{"query": "FOC devices", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "generic_short"}
+{"query": "credit evaluation steps", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "specific_process"}
+{"query": "TAT for device on upfront payment", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "specific_process"}
+{"query": "customer acknowledgment escalation policy", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "specific_process"}
+{"query": "verification for requests above 1 million", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "specific_process"}
+{"query": "plan downgrade policy DOI", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "specific_process"}
+{"query": "who approves activation and charging exceptions", "expected_source": "Device_Issuance_Process_-_Dec_2025.pdf", "category": "specific_process"}
+{"query": "voice net max price", "expected_source": "5__GSM_Control_Bolt_Ons.pdf", "category": "specific_fact"}
+{"query": "SMS Ultimate charges", "expected_source": "5__GSM_Control_Bolt_Ons.pdf", "category": "specific_fact"}
+{"query": "USSD for data liberty", "expected_source": "5__GSM_Control_Bolt_Ons.pdf", "category": "specific_fact"}
+{"query": "BIZZ 1500 price and minutes", "expected_source": "GSM_Bolton_Bundles_Package_plans.xlsx", "category": "xlsx_retrieval"}
+{"query": "Pro 2200 security deposit", "expected_source": "GSM_Bolton_Bundles_Package_plans.xlsx", "category": "xlsx_retrieval"}
+{"query": "Punjab Bar Council package 5", "expected_source": "GSM_Bolton_Bundles_Package_plans.xlsx", "category": "xlsx_retrieval"}
+{"query": "NTC Elite 4000 data allowance", "expected_source": "GSM_Bolton_Bundles_Package_plans.xlsx", "category": "xlsx_retrieval"}
+{"query": "Europe IDD bolton minutes", "expected_source": "GSM_Bolton_Bundles_Package_plans.xlsx", "category": "xlsx_retrieval"}
