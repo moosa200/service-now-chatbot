@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>ServiceNow Assistant</title>
+    <title>Bizzy - ProcessHub Assistant</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -510,7 +510,6 @@ function addBotMessage(text, sources) {
         const cards = sources.map((s, i) => {
             const isPrimary = s.is_primary === true;
             const name = getFileName(s.uri);
-            const pct = Math.round((s.score || 0) * 100);
             return `
                 <div class="source-card ${isPrimary ? 'primary' : ''}">
                     <div class="source-rank">${i + 1}</div>
@@ -519,9 +518,7 @@ function addBotMessage(text, sources) {
                             ${name}
                             ${isPrimary ? '<span class="primary-tag">Primary</span>' : ''}
                         </div>
-                        <div class="source-path">${s.uri}</div>
                     </div>
-                    <div class="source-pct">${pct}%</div>
                 </div>
             `;
         }).join('');
@@ -599,7 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
             sendQuestion();
         }
     });
-    addBotMessage("👋 Hello! I'm your ServiceNow Assistant. Ask me anything about procedures, complaints, and processes.", []);
+    addBotMessage("👋 Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?", []);
 });
 </script>
 </body>

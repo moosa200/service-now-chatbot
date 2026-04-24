@@ -8,5 +8,6 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     answer: str
     sources: List[Dict]
+    primary_source: Optional[Dict] = None
     session_id: Optional[str] = None
     metadata: Dict = {}
