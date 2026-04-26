@@ -44,6 +44,8 @@ async def configure_logging():
         format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
         force=True
     )
+    for name in logging.Logger.manager.loggerDict:
+        logging.getLogger(name).disabled = False
 
 @app.get("/")
 async def root():

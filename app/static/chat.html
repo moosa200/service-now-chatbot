@@ -447,7 +447,7 @@ let lastQueryTime = null;
 let sessionQueryCount = 0;
 const SESSION_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const SESSION_MAX_QUERIES = 3;
-const API_URL = "/api/v1/chat/stream";
+const API_URL = "/api/v1/chat";
 
 function autoResize(el) {
     el.style.height = 'auto';
@@ -490,48 +490,22 @@ async function sendQuestion() {
 
         if (!res.ok) throw new Error(`API Error ${res.status}`);
 
+        const data = await res.json();
+
         thinking.remove();
         const botRow = addBotMessageStreaming();
         const bubble = botRow.querySelector(".bubble.bot");
 
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let fullText = "";
+        const answer = data.answer || "";
+        const sources = data.sources || [];
 
-        while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            buffer += decoder.decode(value, { stream: true });
-
-            const lines = buffer.split("\n\n");
-            buffer = lines.pop();
-
-            for (const line of lines) {
-                if (!line.startsWith("data: ")) continue;
-                let data;
-                try { data = JSON.parse(line.slice(6)); } catch { continue; }
-
-                if (data.type === "text") {
-                    fullText += data.text;
-                    bubble.innerHTML = marked.parse(fullText);
-                    scrollBottom();
-                } else if (data.type === "done") {
-                    if (data.session_id) {
-                        sessionId = data.session_id;
-                        sessionQueryCount++;
-                    }
-                    const sources = data.sources || [];
-                    if (sources.length > 0) {
-                        bubble.innerHTML = marked.parse(fullText) + buildSourcesHtml(sources);
-                        scrollBottom();
-                    }
-                } else if (data.type === "error") {
-                    bubble.classList.add("error");
-                    bubble.textContent = "Error: " + data.message;
-                }
-            }
+        if (data.session_id) {
+            sessionId = data.session_id;
+            sessionQueryCount++;
         }
+
+        bubble.innerHTML = marked.parse(answer) + buildSourcesHtml(sources);
+        scrollBottom();
 
     } catch (err) {
         thinking.remove();
