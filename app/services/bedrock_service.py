@@ -103,6 +103,12 @@ class BedrockService:
                 **session_kwargs
             )
 
+            self.bedrock_runtime = boto3.client(
+                "bedrock-runtime",
+                config=boto_config,
+                **session_kwargs
+            )
+
             self.s3_client = boto3.client(
                 "s3",
                 **session_kwargs
@@ -390,7 +396,7 @@ class BedrockService:
                         "generationConfiguration": {
                             "inferenceConfig": {
                                 "textInferenceConfig": {
-                                    "maxTokens":   4000,
+                                    "maxTokens":   5000,
                                     "temperature": 0,
                                 }
                             },
@@ -552,6 +558,182 @@ class BedrockService:
             raise
 
 
+
+    # -------------------------
+    # Streaming
+    # -------------------------
+
+    def _build_direct_prompt(self, context: str) -> str:
+        """System prompt for direct Claude invocation — context inserted, no Bedrock placeholders."""
+        return (
+            "You are Bizzy, a ProcessHub assistant for Jazz Business. "
+            "You help users find processes, policies, procedures, and product information.\n\n"
+
+            "SYNONYMS — treat these as identical:\n"
+            "- Bolt-On = Bolt On = Bolton = Bundle = Package (and their plurals)\n"
+            "- Base Plan = Baseplan = Base plans = Baseplans\n"
+            "- Ignore hyphens, extra spaces, and capitalisation differences\n\n"
+
+            "SCOPE — when a query is generic (no specific variant mentioned):\n"
+            "- Return ALL relevant items from the knowledge base in a single response\n"
+            "- Do not ask a clarifying question; surface everything that matches\n\n"
+
+            "SCOPE — when a query is specific:\n"
+            "- Return only what was asked about; do not pad with unrelated items\n\n"
+
+            "COMPLETENESS — default to full detail:\n"
+            "- Show complete steps, tables, TAT, owners, and exceptions for every variant\n"
+            "- Only give a brief overview if the user explicitly says 'summary', 'overview', or 'brief'\n\n"
+
+            "GROUNDING:\n"
+            "- Answer only from the search results provided\n"
+            "- If the search results do not cover the topic, say: "
+            "'I don't have specific information about this in the knowledge base.'\n\n"
+
+            "STYLE:\n"
+            "- Answer directly — never say 'based on the provided context' or 'the document states'\n"
+            "- Use tables for step-by-step processes; bold key terms and headers\n"
+            "- Use emojis for visual clarity (✅ ❌ ⚠️ 📋)\n\n"
+
+            "PERSONALITY:\n"
+            "- Professional, friendly, and concise\n\n"
+
+            "Here are the search results:\n"
+            "<context>\n"
+            f"{context}\n"
+            "</context>"
+        )
+
+    async def generate_stream(
+        self,
+        question: str,
+        session_id: Optional[str] = None,
+        num_results: int = 15
+    ) -> AsyncGenerator[str, None]:
+        """
+        Yields SSE-formatted JSON strings:
+          {"type": "text",  "text": "..."}   — streamed text chunk
+          {"type": "done",  "sources": [...], "session_id": "..."}  — final event
+          {"type": "error", "message": "..."}  — on failure
+        """
+        start_total = time.time()
+        logger.info("🚀 [STREAM] Starting (question length=%d)", len(question))
+
+        # 1. Greetings
+        if is_conversational(question):
+            greeting = "Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?"
+            yield json.dumps({"type": "text", "text": greeting})
+            yield json.dumps({"type": "done", "sources": [], "session_id": session_id})
+            return
+
+        normalized_question = normalize_query(question)
+
+        # 2. Retrieve chunks (no reranking — bedrock:Rerank not available on direct retrieve)
+        plain_retrieval_config = {
+            "vectorSearchConfiguration": {"numberOfResults": num_results}
+        }
+        try:
+            retrieve_resp = await asyncio.to_thread(
+                self.bedrock_agent_runtime.retrieve,
+                knowledgeBaseId=settings.KNOWLEDGE_BASE_ID,
+                retrievalQuery={"text": normalized_question},
+                retrievalConfiguration=plain_retrieval_config
+            )
+        except Exception as e:
+            logger.error("Retrieve failed: %s", e)
+            yield json.dumps({"type": "error", "message": str(e)})
+            return
+
+        results = retrieve_resp.get("retrievalResults", [])
+
+        # 3. Build context + sources
+        context_parts = []
+        uri_to_best: Dict[str, Dict] = {}
+
+        for item in results:
+            uri = self._extract_uri_from_location(item.get("location", {}))
+            score = item.get("score", 0.0)
+            content_text = (
+                item.get("content", {}).get("text", "")
+                or item.get("metadata", {}).get("x-amz-bedrock-kb-description", "")
+            )
+            is_meta = uri and "/metadata/" in uri and uri.endswith(".json")
+            if is_meta or not content_text.strip():
+                continue
+
+            context_parts.append(content_text)
+
+            if uri and uri not in uri_to_best:
+                uri_to_best[uri] = {
+                    "uri":         uri,
+                    "title":       uri.split("/")[-1].replace(".txt", "").replace(".pdf", ""),
+                    "score":       score,
+                    "article_num": extract_article_number(uri),
+                    "url":         self._presign_uri(uri),
+                }
+
+        sources = sorted(uri_to_best.values(), key=lambda x: x["score"], reverse=True)[:3]
+        for i, s in enumerate(sources):
+            s["is_primary"] = (i == 0)
+            s["rank"] = i + 1
+            s.pop("score", None)
+
+        context_str = "\n\n---\n\n".join(context_parts)
+
+        # 4. Stream via bedrock-runtime
+        body = json.dumps({
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens":        3000,
+            "temperature":       0,
+            "system":            self._build_direct_prompt(context_str),
+            "messages":          [{"role": "user", "content": normalized_question}],
+        })
+
+        queue: asyncio.Queue = asyncio.Queue()
+        loop = asyncio.get_running_loop()
+
+        def _stream_worker():
+            try:
+                resp = self.bedrock_runtime.invoke_model_with_response_stream(
+                    modelId=settings.BEDROCK_MODEL_ARN,
+                    body=body,
+                    contentType="application/json",
+                    accept="application/json",
+                )
+                for event in resp["body"]:
+                    chunk = json.loads(event["chunk"]["bytes"])
+                    if chunk.get("type") == "content_block_delta":
+                        text = chunk.get("delta", {}).get("text", "")
+                        if text:
+                            loop.call_soon_threadsafe(queue.put_nowait, ("text", text))
+            except Exception as exc:
+                loop.call_soon_threadsafe(queue.put_nowait, ("error", str(exc)))
+            finally:
+                loop.call_soon_threadsafe(queue.put_nowait, (None, None))
+
+        thread = threading.Thread(target=_stream_worker, daemon=True)
+        thread.start()
+
+        full_text = ""
+        while True:
+            kind, data = await queue.get()
+            if kind is None:
+                break
+            if kind == "error":
+                yield json.dumps({"type": "error", "message": data})
+                return
+            full_text += data
+            yield json.dumps({"type": "text", "text": data})
+
+        thread.join(timeout=5)
+
+        total_ms = (time.time() - start_total) * 1000
+        logger.info("⏱️ [STREAM] Done: %.1f ms", total_ms)
+
+        if settings.ENABLE_QUERY_LOGGING and full_text:
+            asyncio.create_task(self._log_to_s3(question, full_text, session_id, []))
+
+        yield json.dumps({"type": "done", "sources": sources, "session_id": session_id})
 
     # -------------------------
     # KB sync (unchanged)

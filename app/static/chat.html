@@ -447,7 +447,7 @@ let lastQueryTime = null;
 let sessionQueryCount = 0;
 const SESSION_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
 const SESSION_MAX_QUERIES = 3;
-const API_URL = "/api/v1/chat";
+const API_URL = "/api/v1/chat/stream";
 
 function autoResize(el) {
     el.style.height = 'auto';
@@ -460,7 +460,7 @@ async function sendQuestion() {
     const question = input.value.trim();
     if (!question) return;
 
-    // Auto-expire session after 5 minutes of inactivity or 6 queries
+    // Auto-expire session
     if (sessionId) {
         const timedOut = lastQueryTime && (Date.now() - lastQueryTime > SESSION_TIMEOUT_MS);
         const tooLong = sessionQueryCount >= SESSION_MAX_QUERIES;
@@ -488,16 +488,50 @@ async function sendQuestion() {
             body: JSON.stringify({ question, session_id: sessionId })
         });
 
-        thinking.remove();
         if (!res.ok) throw new Error(`API Error ${res.status}`);
 
-        const data = await res.json();
-        if (data.session_id) {
-            sessionId = data.session_id;
-            sessionQueryCount++;
-        }
+        thinking.remove();
+        const botRow = addBotMessageStreaming();
+        const bubble = botRow.querySelector(".bubble.bot");
 
-        addBotMessage(data.answer, data.sources || []);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let fullText = "";
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+
+            const lines = buffer.split("\n\n");
+            buffer = lines.pop();
+
+            for (const line of lines) {
+                if (!line.startsWith("data: ")) continue;
+                let data;
+                try { data = JSON.parse(line.slice(6)); } catch { continue; }
+
+                if (data.type === "text") {
+                    fullText += data.text;
+                    bubble.innerHTML = marked.parse(fullText);
+                    scrollBottom();
+                } else if (data.type === "done") {
+                    if (data.session_id) {
+                        sessionId = data.session_id;
+                        sessionQueryCount++;
+                    }
+                    const sources = data.sources || [];
+                    if (sources.length > 0) {
+                        bubble.innerHTML = marked.parse(fullText) + buildSourcesHtml(sources);
+                        scrollBottom();
+                    }
+                } else if (data.type === "error") {
+                    bubble.classList.add("error");
+                    bubble.textContent = "Error: " + data.message;
+                }
+            }
+        }
 
     } catch (err) {
         thinking.remove();
@@ -520,42 +554,52 @@ function addUserMessage(text) {
     return row;
 }
 
+function buildSourcesHtml(sources) {
+    if (!sources || sources.length === 0) return "";
+    const cards = sources.map((s, i) => {
+        const isPrimary = s.is_primary === true;
+        const name = getFileName(s.uri);
+        const href = s.url ? `href="${s.url}" target="_blank" rel="noopener noreferrer"` : '';
+        return `
+            <a class="source-card ${isPrimary ? 'primary' : ''}" ${href} style="text-decoration:none;">
+                <div class="source-rank">${i + 1}</div>
+                <div class="source-info">
+                    <div class="source-name">
+                        ${name}
+                        ${isPrimary ? '<span class="primary-tag">Primary</span>' : ''}
+                    </div>
+                </div>
+            </a>
+        `;
+    }).join('');
+    return `
+        <div class="sources-wrap">
+            <div class="sources-label">Sources</div>
+            <div class="sources-grid">${cards}</div>
+        </div>
+    `;
+}
+
+function addBotMessageStreaming() {
+    const row = document.createElement("div");
+    row.className = "message-row";
+    row.innerHTML = `
+        <div class="avatar bot-avatar">✦</div>
+        <div class="bubble bot"></div>
+    `;
+    document.getElementById("messages").appendChild(row);
+    scrollBottom();
+    return row;
+}
+
 function addBotMessage(text, sources) {
     const row = document.createElement("div");
     row.className = "message-row";
-
-    let sourcesHtml = "";
-    if (sources && sources.length > 0) {
-        const cards = sources.map((s, i) => {
-            const isPrimary = s.is_primary === true;
-            const name = getFileName(s.uri);
-            const href = s.url ? `href="${s.url}" target="_blank" rel="noopener noreferrer"` : '';
-            return `
-                <a class="source-card ${isPrimary ? 'primary' : ''}" ${href} style="text-decoration:none;">
-                    <div class="source-rank">${i + 1}</div>
-                    <div class="source-info">
-                        <div class="source-name">
-                            ${name}
-                            ${isPrimary ? '<span class="primary-tag">Primary</span>' : ''}
-                        </div>
-                    </div>
-                </a>
-            `;
-        }).join('');
-
-        sourcesHtml = `
-            <div class="sources-wrap">
-                <div class="sources-label">Sources</div>
-                <div class="sources-grid">${cards}</div>
-            </div>
-        `;
-    }
-
     row.innerHTML = `
         <div class="avatar bot-avatar">✦</div>
         <div class="bubble bot">
             ${marked.parse(text)}
-            ${sourcesHtml}
+            ${buildSourcesHtml(sources)}
         </div>
     `;
     document.getElementById("messages").appendChild(row);
