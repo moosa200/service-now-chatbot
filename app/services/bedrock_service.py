@@ -9,10 +9,7 @@ from typing import List, Dict, Optional
 from botocore.config import Config
 from utils.config import settings
 
-boto_config = Config(
-    read_timeout=120,
-    retries={"max_attempts": 2, "mode": "adaptive"},
-)
+boto_config = Config(read_timeout=120)
 
 
 logger = logging.getLogger(__name__)
