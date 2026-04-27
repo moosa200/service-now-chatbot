@@ -442,11 +442,6 @@
 </div>
 
 <script>
-let sessionId = null;
-let lastQueryTime = null;
-let sessionQueryCount = 0;
-const SESSION_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
-const SESSION_MAX_QUERIES = 3;
 const API_URL = "/api/v1/chat";
 
 function autoResize(el) {
@@ -459,18 +454,6 @@ async function sendQuestion() {
     const btn = document.getElementById("sendBtn");
     const question = input.value.trim();
     if (!question) return;
-
-    // Auto-expire session
-    if (sessionId) {
-        const timedOut = lastQueryTime && (Date.now() - lastQueryTime > SESSION_TIMEOUT_MS);
-        const tooLong = sessionQueryCount >= SESSION_MAX_QUERIES;
-        if (timedOut || tooLong) {
-            sessionId = null;
-            sessionQueryCount = 0;
-            console.log(timedOut ? "Session expired: inactivity" : "Session expired: query limit reached");
-        }
-    }
-    lastQueryTime = Date.now();
 
     addUserMessage(question);
     const thinking = addThinking();
@@ -485,26 +468,14 @@ async function sendQuestion() {
                 "Content-Type": "application/json",
                 "Authorization": "Basic " + btoa("servicenow:ser")
             },
-            body: JSON.stringify({ question, session_id: sessionId })
+            body: JSON.stringify({ question })
         });
 
         if (!res.ok) throw new Error(`API Error ${res.status}`);
 
         const data = await res.json();
-
         thinking.remove();
-        const botRow = addBotMessageStreaming();
-        const bubble = botRow.querySelector(".bubble.bot");
-
-        const answer = data.answer || "";
-        const sources = data.sources || [];
-
-        if (data.session_id) {
-            sessionId = data.session_id;
-            sessionQueryCount++;
-        }
-
-        bubble.innerHTML = marked.parse(answer) + buildSourcesHtml(sources);
+        addBotMessage(data.answer || "", data.sources || []);
         scrollBottom();
 
     } catch (err) {

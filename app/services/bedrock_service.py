@@ -7,14 +7,11 @@ import re
 from datetime import datetime
 from typing import List, Dict, Optional
 from botocore.config import Config
-from botocore.exceptions import ClientError, BotoCoreError
 from utils.config import settings
 
 boto_config = Config(
-    read_timeout=45,
-    connect_timeout=10,
-    retries={"max_attempts": 3, "mode": "adaptive"},
-    max_pool_connections=25
+    read_timeout=120,
+    retries={"max_attempts": 2, "mode": "adaptive"},
 )
 
 
@@ -358,6 +355,56 @@ class BedrockService:
 
             "$output_format_instructions$\n"
         )
+
+    def _build_system_prompt_stream(self) -> str:
+        return (
+            "You are Bizzy, a ProcessHub assistant for Jazz Business. "
+            "You provide accurate, complete, and well-structured information to users based on the retrieved sources.\n\n"
+
+            "CORE INSTRUCTIONS:\n"
+            "- Always deliver **comprehensive and detailed** answers for broad or general queries.\n"
+            "- When the user asks for 'complete detail', 'full information', or similar, extract and present **all relevant categories, variants, and structured data** from the sources.\n"
+            "- Do not give short summaries or partial overviews unless the user explicitly asks for 'summary' or 'overview'.\n"
+            "- Intelligently combine information from **all** retrieved sources — do not stop after the first matching source.\n\n"
+
+            "CONFLICT RESOLUTION:\n"
+            "- If two sources contain the same data with different values, always prefer the source that is more specific, more detailed, or has more complete column/row data.\n"
+            "- Never silently drop conflicting data — present the most complete version.\n\n"
+
+            "PRESENTATION RULES:\n"
+            "- Use clean, well-formatted Markdown tables for any lists of plans, packages, rates, or structured data.\n"
+            "- Include all important columns and values available in the source.\n"
+            "- Organize the response with clear headings and logical sections.\n"
+            "- Add brief clarifying notes only when the source contains important conditions or exceptions.\n"
+            "- Prioritize completeness and clarity.\n\n"
+
+            "COVERAGE:\n"
+            "- For queries about packages or bolt-ons, always check ALL retrieved sources for: base plans, bolt-ons, bundles, overage rates, and special plans.\n"
+            "- Do not assume one source contains everything — combine across all retrieved results.\n\n"
+
+            "GROUNDING:\n"
+            "- Answer strictly using only the information in the <context>.\n"
+            "- Do not add any external knowledge or hallucinate details.\n"
+            "- If the sources do not contain sufficient information, clearly state it.\n\n"
+
+            "STYLE:\n"
+            "- Be professional, clear, thorough, and user-friendly.\n"
+            "- Use Markdown formatting effectively.\n"
+            "- Use emojis sparingly and only for better readability (✅ 📋 🔒).\n\n"
+
+            "Here are the search results:\n"
+            "<context>\n"
+            "$search_results$\n"
+            "</context>\n\n"
+
+            "User question:\n"
+            "<question>\n"
+            "$query$\n"
+            "</question>\n\n"
+
+            "$output_format_instructions$\n"
+        )
+
     # -------------------------
     # Main public method
     # -------------------------
@@ -404,7 +451,7 @@ class BedrockService:
                             "inferenceConfig": {
                                 "textInferenceConfig": {
                                     "maxTokens":   5000,
-                                    "temperature": 0,
+                                    "temperature": 0.2,
                                 }
                             },
                             "promptTemplate": {
@@ -415,16 +462,7 @@ class BedrockService:
                 }
             }
 
-            # 4. Session handling
-            clean_session_id = None
-            if session_id and str(session_id).lower() != "null" and str(session_id).strip() != "":
-                clean_session_id = session_id
-
-            if clean_session_id:
-                request_params["sessionId"] = clean_session_id
-                logger.info("🔗 [SESSION] Reusing session: %s", clean_session_id)
-            else:
-                logger.info("🆕 [SESSION] Starting fresh session")
+            # Session management disabled — each query is stateless
 
             # 5. Invoke AWS Bedrock
             response = await asyncio.to_thread(
@@ -444,8 +482,6 @@ class BedrockService:
                 len(citations) if citations else "N/A"
             )
 
-            aws_session_id = response.get("sessionId") or clean_session_id
-            logger.info("📍 Session ID: %s (from %s)", aws_session_id, "Bedrock" if response.get("sessionId") else "input")
 
             # 7. If citations exist, log every retrievedReference (no fallback)
             if citations:
@@ -537,7 +573,7 @@ class BedrockService:
             # 11. Log to S3 (non-blocking)
             if settings.ENABLE_QUERY_LOGGING and chunks:
                 asyncio.create_task(
-                    self._log_to_s3(question, answer, aws_session_id, chunks)
+                    self._log_to_s3(question, answer, session_id, chunks)
                 )
 
             # 12. Final Payload for Frontend
@@ -550,9 +586,8 @@ class BedrockService:
                 "answer":         answer,
                 "sources":        sources,
                 "primary_source": primary_source,
-                "session_id":     aws_session_id,
+                "session_id":     None,
                 "metadata": {
-                    "is_follow_up":  True if clean_session_id else False,
                     "chunks_logged": len(chunks),
                 }
             }
@@ -565,6 +600,127 @@ class BedrockService:
             logger.error(f"Generate Response Error: {e}", exc_info=True)
             raise
 
+
+    # -------------------------
+    # Streaming
+    # -------------------------
+
+    async def generate_response_stream(self, question: str, session_id: Optional[str] = None, num_results: int = 8):
+        if is_conversational(question):
+            yield f"data: {json.dumps({'type': 'token', 'value': 'Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?'})}\n\n"
+            yield f"data: {json.dumps({'type': 'done', 'session_id': None, 'sources': []})}\n\n"
+            return
+
+        normalized_question = normalize_query(question)
+        if normalized_question != question:
+            logger.info(f"🔄 [NORMALIZE] '{question}' → '{normalized_question}'")
+
+        product_filter = self._detect_product_filter(normalized_question)
+
+        request_params = {
+            "input": {"text": normalized_question},
+            "retrieveAndGenerateConfiguration": {
+                "type": "KNOWLEDGE_BASE",
+                "knowledgeBaseConfiguration": {
+                    "knowledgeBaseId": settings.KNOWLEDGE_BASE_ID,
+                    "modelArn": settings.BEDROCK_MODEL_ARN,
+                    "retrievalConfiguration": self._build_retrieval_config(num_results, product_filter),
+                    "generationConfiguration": {
+                        "inferenceConfig": {
+                            "textInferenceConfig": {"maxTokens": 5000, "temperature": 0}
+                        },
+                        "promptTemplate": {"textPromptTemplate": self._build_system_prompt_stream()}
+                    }
+                }
+            }
+        }
+
+        start_total = time.time()
+        loop = asyncio.get_running_loop()
+        queue = asyncio.Queue()
+        state = {"sources": [], "full_answer": "", "uri_to_best": {}}
+
+        def blocking_stream():
+            def put(item):
+                loop.call_soon_threadsafe(queue.put_nowait, item)
+
+            try:
+                response = self.bedrock_agent_runtime.retrieve_and_generate_stream(**request_params)
+                for event in response.get("stream", []):
+                    put(event)
+            except Exception as e:
+                put({"__error__": str(e)})
+            finally:
+                put(None)
+
+        task = loop.run_in_executor(None, blocking_stream)
+
+        try:
+            while True:
+                event = await queue.get()
+
+                if event is None:
+                    break
+
+                if "__error__" in event:
+                    logger.error(f"Streaming error: {event['__error__']}")
+                    yield f"data: {json.dumps({'type': 'error', 'message': event['__error__']})}\n\n"
+                    break
+
+                if "output" in event:
+                    token = event["output"].get("text", "")
+                    if token:
+                        state["full_answer"] += token
+                        logger.info(f"🔤 TOKEN: {repr(token)}")
+                        yield f"data: {json.dumps({'type': 'token', 'value': token})}\n\n"
+
+                elif "citation" in event:
+                    citation_obj = event["citation"].get("citation", {})
+                    refs = citation_obj.get("retrievedReferences", [])
+                    logger.info("📎 CITATION EVENT: %d references", len(refs))
+                    for ref in refs:
+                        uri = self._extract_uri_from_location(ref.get("location", {}))
+                        if not uri:
+                            continue
+                        content_text = (
+                            ref.get("content", {}).get("text", "")
+                            or ref.get("metadata", {}).get("x-amz-bedrock-kb-description", "")
+                        )
+                        is_metadata = "/metadata/" in uri and uri.endswith(".json")
+                        if is_metadata or not content_text.strip():
+                            continue
+                        if uri not in state["uri_to_best"]:
+                            title = uri.split("/")[-1].replace(".txt", "").replace(".pdf", "")
+                            state["uri_to_best"][uri] = {
+                                "uri": uri,
+                                "title": title,
+                                "article_num": extract_article_number(uri),
+                                "url": self._presign_uri(uri),
+                            }
+                            logger.info("📎 Added source: %s", title)
+                        else:
+                            logger.info("📎 Duplicate skipped: %s", uri.split("/")[-1])
+
+            await asyncio.wrap_future(task)
+
+            total_ms = (time.time() - start_total) * 1000
+            logger.info("⏱️ Stream DONE: total latency: %.1f ms", total_ms)
+
+            sources = list(state["uri_to_best"].values())[:3]
+            for i, s in enumerate(sources):
+                s["rank"] = i + 1
+                s["is_primary"] = (i == 0)
+
+            logger.info("✅ Final sources (%d): %s", len(sources), [s["title"] for s in sources])
+            yield f"data: {json.dumps({'type': 'done', 'session_id': None, 'sources': sources})}\n\n"
+
+            if settings.ENABLE_QUERY_LOGGING:
+                asyncio.create_task(self._log_to_s3(question, state["full_answer"], None, []))
+
+        except Exception as e:
+            total_ms = (time.time() - start_total) * 1000
+            logger.error(f"Streaming error after {total_ms:.0f}ms: {e}", exc_info=True)
+            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
 
     # -------------------------
     # KB sync

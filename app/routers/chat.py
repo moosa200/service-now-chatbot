@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, Depends, status
+from fastapi.responses import StreamingResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 import secrets
 import logging
@@ -40,4 +41,22 @@ async def chat_endpoint(
     except Exception as e:
         logger.error(f"Chat Router Error: {e}", exc_info=True)
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/chat/stream")
+async def chat_stream_endpoint(
+    request: ChatRequest,
+    username: str = Depends(verify_credentials)
+):
+    return StreamingResponse(
+        bedrock_service.generate_response_stream(
+            question=request.question,
+            session_id=request.session_id
+        ),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no"
+        }
+    )
 
