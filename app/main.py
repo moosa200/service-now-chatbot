@@ -6,6 +6,11 @@ import logging
 from app.routers import chat
 from utils.config import settings
 
+logging.basicConfig(
+    level=getattr(logging, settings.LOG_LEVEL),
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    force=True
+)
 logger = logging.getLogger(__name__)
 
 # Initialize FastAPI app
