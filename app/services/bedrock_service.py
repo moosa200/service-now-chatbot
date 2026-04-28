@@ -132,14 +132,6 @@ class BedrockService:
             logger.warning("Query logging enabled but LOG_BUCKET_NAME not configured")
 
 
-    def _detect_product_filter(self, question: str) -> Optional[Dict]:
-        q = question.lower()
-        if any(kw in q for kw in ["multi product", "multiproduct", "m2m", "rfp", "tender"]):
-            return {"equals": {"key": "product", "value": "multiproducts"}}
-        if any(kw in q for kw in ["quantica", "precision marketing"]):
-            return {"equals": {"key": "product", "value": "quantica"}}
-        return None
-
     def _build_retrieval_config(self, num_results: int, metadata_filter: Optional[Dict] = None) -> Dict:
         config: Dict = {
             "vectorSearchConfiguration": {
@@ -353,54 +345,6 @@ class BedrockService:
             "$output_format_instructions$\n"
         )
 
-    def _build_system_prompt_stream(self) -> str:
-        return (
-            "You are Bizzy, a ProcessHub assistant for Jazz Business. "
-            "You provide accurate, complete, and well-structured information to users based on the retrieved sources.\n\n"
-
-            "CORE INSTRUCTIONS:\n"
-            "- Always deliver **comprehensive and detailed** answers for broad or general queries.\n"
-            "- When the user asks for 'complete detail', 'full information', or similar, extract and present **all relevant categories, variants, and structured data** from the sources.\n"
-            "- Do not give short summaries or partial overviews unless the user explicitly asks for 'summary' or 'overview'.\n"
-            "- Intelligently combine information from **all** retrieved sources — do not stop after the first matching source.\n\n"
-
-            "CONFLICT RESOLUTION:\n"
-            "- If two sources contain the same data with different values, always prefer the source that is more specific, more detailed, or has more complete column/row data.\n"
-            "- Never silently drop conflicting data — present the most complete version.\n\n"
-
-            "PRESENTATION RULES:\n"
-            "- Use clean, well-formatted Markdown tables for any lists of plans, packages, rates, or structured data.\n"
-            "- Include all important columns and values available in the source.\n"
-            "- Organize the response with clear headings and logical sections.\n"
-            "- Add brief clarifying notes only when the source contains important conditions or exceptions.\n"
-            "- Prioritize completeness and clarity.\n\n"
-
-            "COVERAGE:\n"
-            "- For queries about packages or bolt-ons, always check ALL retrieved sources for: base plans, bolt-ons, bundles, overage rates, and special plans.\n"
-            "- Do not assume one source contains everything — combine across all retrieved results.\n\n"
-
-            "GROUNDING:\n"
-            "- Answer strictly using only the information in the <context>.\n"
-            "- Do not add any external knowledge or hallucinate details.\n"
-            "- If the sources do not contain sufficient information, clearly state it.\n\n"
-
-            "STYLE:\n"
-            "- Be professional, clear, thorough, and user-friendly.\n"
-            "- Use Markdown formatting effectively.\n"
-            "- Use emojis sparingly and only for better readability (✅ 📋 🔒).\n\n"
-
-            "Here are the search results:\n"
-            "<context>\n"
-            "$search_results$\n"
-            "</context>\n\n"
-
-            "User question:\n"
-            "<question>\n"
-            "$query$\n"
-            "</question>\n\n"
-
-            "$output_format_instructions$\n"
-        )
 
     # -------------------------
     # Main public method
@@ -410,7 +354,7 @@ class BedrockService:
         self,
         question: str,
         session_id: Optional[str] = None,
-        num_results: int = 15
+        num_results: int = 20
     ) -> Dict:
         try:
 
@@ -433,7 +377,6 @@ class BedrockService:
             if normalized_question != question:
                 logger.info(f"🔄 [NORMALIZE] '{question}' → '{normalized_question}'")
 
-            product_filter = self._detect_product_filter(normalized_question)
 
             # 3. Build Base Request
             request_params = {
@@ -443,11 +386,11 @@ class BedrockService:
                     "knowledgeBaseConfiguration": {
                         "knowledgeBaseId":        settings.KNOWLEDGE_BASE_ID,
                         "modelArn":               settings.BEDROCK_MODEL_ARN,
-                        "retrievalConfiguration": self._build_retrieval_config(num_results, product_filter),
+                        "retrievalConfiguration": self._build_retrieval_config(num_results),
                         "generationConfiguration": {
                             "inferenceConfig": {
                                 "textInferenceConfig": {
-                                    "maxTokens":   5000,
+                                    "maxTokens": 16000,
                                     "temperature": 0.2,
                                 }
                             },
@@ -596,128 +539,6 @@ class BedrockService:
 
             logger.error(f"Generate Response Error: {e}", exc_info=True)
             raise
-
-
-    # -------------------------
-    # Streaming
-    # -------------------------
-
-    async def generate_response_stream(self, question: str, session_id: Optional[str] = None, num_results: int = 8):
-        if is_conversational(question):
-            yield f"data: {json.dumps({'type': 'token', 'value': 'Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?'})}\n\n"
-            yield f"data: {json.dumps({'type': 'done', 'session_id': None, 'sources': []})}\n\n"
-            return
-
-        normalized_question = normalize_query(question)
-        if normalized_question != question:
-            logger.info(f"🔄 [NORMALIZE] '{question}' → '{normalized_question}'")
-
-        product_filter = self._detect_product_filter(normalized_question)
-
-        request_params = {
-            "input": {"text": normalized_question},
-            "retrieveAndGenerateConfiguration": {
-                "type": "KNOWLEDGE_BASE",
-                "knowledgeBaseConfiguration": {
-                    "knowledgeBaseId": settings.KNOWLEDGE_BASE_ID,
-                    "modelArn": settings.BEDROCK_MODEL_ARN,
-                    "retrievalConfiguration": self._build_retrieval_config(num_results, product_filter),
-                    "generationConfiguration": {
-                        "inferenceConfig": {
-                            "textInferenceConfig": {"maxTokens": 5000, "temperature": 0}
-                        },
-                        "promptTemplate": {"textPromptTemplate": self._build_system_prompt_stream()}
-                    }
-                }
-            }
-        }
-
-        start_total = time.time()
-        loop = asyncio.get_running_loop()
-        queue = asyncio.Queue()
-        state = {"sources": [], "full_answer": "", "uri_to_best": {}}
-
-        def blocking_stream():
-            def put(item):
-                loop.call_soon_threadsafe(queue.put_nowait, item)
-
-            try:
-                response = self.bedrock_agent_runtime.retrieve_and_generate_stream(**request_params)
-                for event in response.get("stream", []):
-                    put(event)
-            except Exception as e:
-                put({"__error__": str(e)})
-            finally:
-                put(None)
-
-        task = loop.run_in_executor(None, blocking_stream)
-
-        try:
-            while True:
-                event = await queue.get()
-
-                if event is None:
-                    break
-
-                if "__error__" in event:
-                    logger.error(f"Streaming error: {event['__error__']}")
-                    yield f"data: {json.dumps({'type': 'error', 'message': event['__error__']})}\n\n"
-                    break
-
-                if "output" in event:
-                    token = event["output"].get("text", "")
-                    if token:
-                        state["full_answer"] += token
-                        logger.info(f"🔤 TOKEN: {repr(token)}")
-                        yield f"data: {json.dumps({'type': 'token', 'value': token})}\n\n"
-
-                elif "citation" in event:
-                    citation_obj = event["citation"].get("citation", {})
-                    refs = citation_obj.get("retrievedReferences", [])
-                    logger.info("📎 CITATION EVENT: %d references", len(refs))
-                    for ref in refs:
-                        uri = self._extract_uri_from_location(ref.get("location", {}))
-                        if not uri:
-                            continue
-                        content_text = (
-                            ref.get("content", {}).get("text", "")
-                            or ref.get("metadata", {}).get("x-amz-bedrock-kb-description", "")
-                        )
-                        is_metadata = "/metadata/" in uri and uri.endswith(".json")
-                        if is_metadata or not content_text.strip():
-                            continue
-                        if uri not in state["uri_to_best"]:
-                            title = uri.split("/")[-1].replace(".txt", "").replace(".pdf", "")
-                            state["uri_to_best"][uri] = {
-                                "uri": uri,
-                                "title": title,
-                                "article_num": extract_article_number(uri),
-                                "url": self._presign_uri(uri),
-                            }
-                            logger.info("📎 Added source: %s", title)
-                        else:
-                            logger.info("📎 Duplicate skipped: %s", uri.split("/")[-1])
-
-            await asyncio.wrap_future(task)
-
-            total_ms = (time.time() - start_total) * 1000
-            logger.info("⏱️ Stream DONE: total latency: %.1f ms", total_ms)
-
-            sources = list(state["uri_to_best"].values())[:3]
-            for i, s in enumerate(sources):
-                s["rank"] = i + 1
-                s["is_primary"] = (i == 0)
-
-            logger.info("✅ Final sources (%d): %s", len(sources), [s["title"] for s in sources])
-            yield f"data: {json.dumps({'type': 'done', 'session_id': None, 'sources': sources})}\n\n"
-
-            if settings.ENABLE_QUERY_LOGGING:
-                asyncio.create_task(self._log_to_s3(question, state["full_answer"], None, []))
-
-        except Exception as e:
-            total_ms = (time.time() - start_total) * 1000
-            logger.error(f"Streaming error after {total_ms:.0f}ms: {e}", exc_info=True)
-            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
 
     # -------------------------
     # KB sync
