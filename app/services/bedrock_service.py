@@ -1,563 +1,1729 @@
-import boto3
 import asyncio
 import json
-import time
 import logging
 import re
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 from datetime import datetime
-from typing import List, Dict, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+import boto3
 from botocore.config import Config
+
 from utils.config import settings
 
+
 boto_config = Config(read_timeout=120)
-
-
 logger = logging.getLogger(__name__)
 
 
-# -----------------------------
-# Utility helpers (stateless)
-# -----------------------------
+# =============================================================================
+# BACKWARD-COMPATIBLE METADATA
+# =============================================================================
+# This file works with your current sync metadata:
+# main_category, section, product, source_type, article_number, file_name,
+# attachment_file_hash.
+#
+# Later, when you refactor sync, rename:
+# main_category -> root
+# product -> product_family
+# and move multiproducts to topic_tags.
+# =============================================================================
+
+ALLOWED_METADATA = {
+    "product": [
+        "gsm",
+        "cloud",
+        "fixed",
+        "m2m",
+        "quantica",
+        "b2g",
+        "multiproducts",  # legacy compatibility only
+    ],
+    "section": [
+        "Products",
+        "Billing",
+        "Onboarding Processes",
+        "ServiceNow Lead Management",
+        "Contract Management",
+        "Credit Evaluation",
+        "Number Management",
+        "Devices",
+        "Roaming",
+        "Post Sales, CX and Escalation handling",
+        "Change Management",
+        "DBSS Manuals",
+        "A2P Messaging Policy",
+        "CMET",
+        "Other",
+    ],
+    "source_type": [
+        "article",
+        "attachment",
+    ],
+    "main_category": [
+        "Process Repository",
+        "Supporting Documents",
+        "Portal Links",
+    ],
+}
+
+REAL_PRODUCT_FAMILIES = {"gsm", "cloud", "fixed", "m2m", "quantica"}
+
+DEFAULT_FULL_DOC_PREFIX = "full-docs/"
+MAX_FULL_DOC_CHARS = 180_000
+MAX_MULTI_DOCS_TO_EXPAND = 5
+MAX_RETRIEVAL_RESULTS = 30
+MIN_RETRIEVAL_RESULTS = 5
+
+
+# =============================================================================
+# DOMAIN NORMALIZATION
+# =============================================================================
+
+TYPO_ALIASES = {
+    "pacakges": "packages",
+    "pakages": "packages",
+    "packges": "packages",
+    "packeges": "packages",
+    "bolton": "boltons",
+    "bolt on": "boltons",
+    "bolt ons": "boltons",
+    "bundel": "bundle",
+    "bundels": "bundles",
+    "tats": "tat",
+    "turn around": "turnaround",
+    "service now": "servicenow",
+    "servicenow": "servicenow",
+    "multi product": "multiproduct",
+    "multi-product": "multiproduct",
+    "multiproducts": "multiproduct",
+}
+
+PRODUCT_ALIASES = {
+    "gsm": ["gsm", "mobile communication", "mobile communications"],
+    "cloud": ["cloud", "garaj", "m365", "office 365", "cloud box", "jazz cloud"],
+    "fixed": ["fixed", "ftth", "uan", "sip", "mmr", "fiber", "fibre"],
+    "m2m": ["m2m", "iot", "m2m/iot", "raabta", "tracker"],
+    "quantica": ["quantica", "cpaas", "boost", "awaaz", "vrbt"],
+}
+
+PACKAGE_TERMS = {
+    "package",
+    "packages",
+    "bundle",
+    "bundles",
+    "bolton",
+    "boltons",
+    "base plan",
+    "base plans",
+    "plans",
+    "rates",
+    "pricing",
+    "price",
+}
+
+TAT_TERMS = {
+    "tat",
+    "turnaround",
+    "timeline",
+    "sla",
+    "sla/tat",
+    "duration",
+    "time line",
+}
+
+PROCESS_TERMS = {
+    "how to",
+    "steps",
+    "process",
+    "procedure",
+    "workflow",
+    "manual",
+    "sop",
+    "guide",
+    "onboarding",
+    "activation",
+    "creation",
+    "create",
+    "submit",
+    "lock",
+    "lead",
+    "opportunity",
+}
+
+SUPPORTING_DOC_TERMS = {
+    "form",
+    "template",
+    "agreement",
+    "annexure",
+    "annex",
+    "order form",
+    "sof",
+    "msa",
+    "sla terms",
+    "contract extension",
+}
+
+PORTAL_TERMS = {"portal", "link", "url"}
+
+
+@dataclass
+class RetrievalAttempt:
+    name: str
+    query: str
+    num_results: int
+    metadata_filter: Optional[Dict[str, Any]] = None
+
+
+# =============================================================================
+# BASIC HELPERS
+# =============================================================================
 
 def is_conversational(question: str) -> bool:
-    conversational_phrases = {
-        "hi", "hello", "hey", "how are you", "how r you",
-        "good morning", "good afternoon", "good evening",
-        "who are you", "what can you do", "help"
-    }
     q = question.lower().strip()
-
-    for phrase in conversational_phrases:
-        pattern = r'\b' + re.escape(phrase) + r'\b'
-        if re.search(pattern, q):
-            logger.info(f"🔍 [CONVERSATIONAL MATCH] '{phrase}' found in '{q}'")
-            return True
-
-    return False
-
-
-def extract_article_number(uri: str) -> Optional[str]:
-    match = re.search(r'TKT-\d+', uri)
-    return match.group(0) if match else None
-
-
-def _strip_xml_answer(text: str) -> str:
-    """Extract concatenated <text> block content from Bedrock's XML answer format.
-    Falls back to the raw text if no <answer> structure is present."""
-    texts = re.findall(r'<text>(.*?)</text>', text, re.DOTALL)
-    if texts:
-        return "\n\n".join(t.strip() for t in texts if t.strip())
-    return text
+    return q in {
+        "hi",
+        "hello",
+        "hey",
+        "how are you",
+        "how r you",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "who are you",
+        "what can you do",
+        "help",
+    }
 
 
 def normalize_query(query: str) -> str:
-    """Normalize synonyms before retrieval"""
-    q = query.lower().strip()
+    q = (query or "").strip().lower()
+    q = re.sub(r"\s+", " ", q)
 
-    # Spacing normalization
-    q = re.sub(r'\bbaseplans\b', 'base plans', q)
-    q = re.sub(r'\bbaseplan\b', 'base plan', q)
+    for wrong, correct in sorted(TYPO_ALIASES.items(), key=lambda x: len(x[0]), reverse=True):
+        q = re.sub(rf"\b{re.escape(wrong)}\b", correct, q)
 
-    # Term normalization
-    q = re.sub(r'\bbolton(s)?\b', r'bolt-on\1', q)
-    q = re.sub(r'\bbolt on(s)?\b', r'bolt-on\1', q)
-
-    # "all voice" / "voice all" → use same query as "voice bundles" which retrieves correctly
-    if re.search(r'\b(all\s+voice|voice\s+all)\b', q):
-        q = 'voice bundles'
-
+    q = re.sub(r"\s+", " ", q).strip()
     return q
 
-# -----------------------------
-# Bedrock Service
-# -----------------------------
+
+def extract_article_number(uri: str) -> Optional[str]:
+    match = re.search(r"TKT-\d+", uri or "")
+    return match.group(0) if match else None
+
+
+def _safe_json_loads(text: str) -> Optional[Dict[str, Any]]:
+    if not text:
+        return None
+
+    cleaned = text.strip()
+
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?", "", cleaned, flags=re.IGNORECASE).strip()
+        cleaned = re.sub(r"```$", "", cleaned).strip()
+
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        pass
+
+    match = re.search(r"\{.*\}", cleaned, flags=re.DOTALL)
+    if match:
+        try:
+            return json.loads(match.group(0))
+        except json.JSONDecodeError:
+            return None
+
+    return None
+
+
+def _equals_filter(key: str, value: str) -> Dict[str, Any]:
+    return {"equals": {"key": key, "value": value}}
+
+
+def _and_filter(filters: List[Optional[Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
+    filters = [f for f in filters if f]
+    if not filters:
+        return None
+    if len(filters) == 1:
+        return filters[0]
+    return {"andAll": filters}
+
+
+def _contains_any(q: str, terms: set[str]) -> bool:
+    return any(term in q for term in terms)
+
+
+def detect_product_family(q: str) -> Optional[str]:
+    for product, aliases in PRODUCT_ALIASES.items():
+        for alias in aliases:
+            if re.search(rf"\b{re.escape(alias)}\b", q):
+                return product
+    return None
+
+
+def detect_topic_tags(q: str) -> List[str]:
+    tags = []
+
+    if "multiproduct" in q:
+        tags.append("multiproduct")
+    if "servicenow" in q or "lead management" in q or "opportunity" in q:
+        tags.append("servicenow")
+    if _contains_any(q, PACKAGE_TERMS):
+        tags.append("packages")
+    if _contains_any(q, TAT_TERMS):
+        tags.append("tat")
+    if _contains_any(q, SUPPORTING_DOC_TERMS):
+        tags.append("supporting_document")
+    if _contains_any(q, PORTAL_TERMS):
+        tags.append("portal_link")
+
+    return sorted(set(tags))
+
+
+def expand_search_query(q: str, product_family: Optional[str], topic_tags: List[str]) -> str:
+    expansions = [q]
+
+    if product_family == "gsm" and "packages" in topic_tags:
+        expansions.extend([
+            "GSM packages",
+            "GSM bundles",
+            "GSM boltons",
+            "GSM base plans",
+            "GSM package plans",
+            "GSM Boltons Bundles Package plans",
+        ])
+
+    if product_family == "quantica" and "tat" in topic_tags:
+        expansions.extend([
+            "Quantica TAT",
+            "Quantica turnaround",
+            "Quantica timeline",
+            "Quantica onboarding TAT",
+            "Quantica SLA",
+        ])
+
+    if product_family == "cloud" and "tat" in topic_tags:
+        expansions.extend([
+            "Cloud TAT",
+            "Garaj TAT",
+            "Cloud onboarding TAT",
+            "Cloud onboarding timeline",
+            "Garaj onboarding timeline",
+        ])
+
+    if "multiproduct" in topic_tags:
+        expansions.extend([
+            "Multi Products Workflow on Service Now",
+            "Multiproducts Service Now Tender Manual",
+            "Multi Products Opportunity Create New Opportunity Request",
+            "ServiceNow Lead Management Multi Products Opportunity",
+        ])
+
+    seen = set()
+    clean = []
+
+    for item in expansions:
+        item = re.sub(r"\s+", " ", item).strip()
+        key = item.lower()
+        if item and key not in seen:
+            seen.add(key)
+            clean.append(item)
+
+    return " OR ".join(clean[:8])
+
+
+# =============================================================================
+# BEDROCK SERVICE
+# =============================================================================
 
 class BedrockService:
-    """
-    Bedrock Knowledge Base service for answering questions with S3 logging.
-    """
-    
-
-    # -------------------------
-    # Initialization
-    # -------------------------
-
     def __init__(self):
-        try:
-            session_kwargs = {"region_name": settings.AWS_REGION}
+        logger.info("Initializing BedrockService")
 
-            if settings.AWS_ACCESS_KEY_ID and settings.AWS_SECRET_ACCESS_KEY:
-                session_kwargs["aws_access_key_id"] = settings.AWS_ACCESS_KEY_ID
-                session_kwargs["aws_secret_access_key"] = settings.AWS_SECRET_ACCESS_KEY
-                logger.info("Using explicit AWS credentials")
-            else:
-                logger.info("Using default AWS credential chain")
+        session_kwargs = {"region_name": settings.AWS_REGION}
 
-            self.bedrock_agent_runtime = boto3.client(
-                "bedrock-agent-runtime",
-                config=boto_config,
-                **session_kwargs
-            )
+        if settings.AWS_ACCESS_KEY_ID and settings.AWS_SECRET_ACCESS_KEY:
+            logger.info("Using AWS credentials from environment/settings")
+            session_kwargs["aws_access_key_id"] = settings.AWS_ACCESS_KEY_ID
+            session_kwargs["aws_secret_access_key"] = settings.AWS_SECRET_ACCESS_KEY
+        else:
+            logger.info("Using default AWS credential chain / IAM role")
 
-            self.bedrock_agent = boto3.client(
-                "bedrock-agent",
-                config=boto_config,
-                **session_kwargs
-            )
+        self.bedrock_agent_runtime = boto3.client(
+            "bedrock-agent-runtime",
+            config=boto_config,
+            **session_kwargs,
+        )
 
-            self.bedrock_runtime = boto3.client(
-                "bedrock-runtime",
-                config=boto_config,
-                **session_kwargs
-            )
+        self.bedrock_runtime = boto3.client(
+            "bedrock-runtime",
+            config=boto_config,
+            **session_kwargs,
+        )
 
-            self.s3_client = boto3.client(
-                "s3",
-                **session_kwargs
-            )
+        self.bedrock_agent = boto3.client(
+            "bedrock-agent",
+            config=boto_config,
+            **session_kwargs,
+        )
 
-            self._validate_config()
-            logger.info(f"Bedrock service initialized (Logging: {settings.ENABLE_QUERY_LOGGING})")
+        self.s3_client = boto3.client("s3", **session_kwargs)
+        self._validate_config()
 
-        except Exception as e:
-            logger.error("Failed to initialize Bedrock service", exc_info=True)
-            raise
+        logger.info(
+            "BedrockService initialized | region=%s | kb_id=%s | model=%s",
+            settings.AWS_REGION,
+            settings.KNOWLEDGE_BASE_ID,
+            settings.BEDROCK_MODEL_ARN,
+        )
 
-    def _validate_config(self):
+    # -------------------------------------------------------------------------
+    # Config
+    # -------------------------------------------------------------------------
+    def _validate_config(self) -> None:
         if not settings.KNOWLEDGE_BASE_ID:
             raise ValueError("KNOWLEDGE_BASE_ID not configured")
+
         if not settings.BEDROCK_MODEL_ARN:
             raise ValueError("BEDROCK_MODEL_ARN not configured")
-        if settings.ENABLE_QUERY_LOGGING and not settings.LOG_BUCKET_NAME:
-            logger.warning("Query logging enabled but LOG_BUCKET_NAME not configured")
 
+    def _get_classifier_model_id(self) -> str:
+        return getattr(settings, "BEDROCK_CLASSIFIER_MODEL_ARN", settings.BEDROCK_MODEL_ARN)
 
-    def _build_retrieval_config(self, num_results: int, metadata_filter: Optional[Dict] = None) -> Dict:
-        config: Dict = {
+    def _get_full_doc_bucket(self) -> str:
+        return getattr(settings, "FULL_DOC_BUCKET_NAME", None) or getattr(settings, "S3_BUCKET_NAME", "")
+
+    def _get_full_doc_prefix(self) -> str:
+        return getattr(settings, "FULL_DOC_PREFIX", DEFAULT_FULL_DOC_PREFIX)
+
+    # -------------------------------------------------------------------------
+    # Rule Router
+    # -------------------------------------------------------------------------
+    def _rule_route(self, normalized_question: str) -> Dict[str, Any]:
+        q = normalized_question
+        product_family = detect_product_family(q)
+        topic_tags = detect_topic_tags(q)
+
+        answer_scope = "focused"
+        requires_document_expansion = False
+        retrieval_strategy = "standard"
+        main_category = "Process Repository"
+        section = None
+        source_type = None
+        rule_confidence = 0.55
+
+        if _contains_any(q, PORTAL_TERMS):
+            answer_scope = "brief"
+            retrieval_strategy = "portal_lookup"
+            main_category = "Portal Links"
+            requires_document_expansion = False
+            rule_confidence = 0.90
+
+        elif _contains_any(q, SUPPORTING_DOC_TERMS):
+            answer_scope = "focused"
+            retrieval_strategy = "supporting_document_lookup"
+            main_category = "Supporting Documents"
+            source_type = "attachment"
+            requires_document_expansion = False
+            rule_confidence = 0.88
+
+        elif _contains_any(q, TAT_TERMS):
+            answer_scope = "comprehensive"
+            retrieval_strategy = "multi_document"
+            requires_document_expansion = True
+            rule_confidence = 0.90
+
+        elif _contains_any(q, PACKAGE_TERMS):
+            answer_scope = "comprehensive"
+            retrieval_strategy = "multi_document"
+            requires_document_expansion = True
+            if product_family:
+                section = "Products"
+            rule_confidence = 0.88
+
+        elif _contains_any(q, PROCESS_TERMS):
+            answer_scope = "comprehensive"
+            retrieval_strategy = "single_document"
+            requires_document_expansion = True
+            rule_confidence = 0.82
+
+        elif product_family and q.strip() in {product_family, *PRODUCT_ALIASES.get(product_family, [])}:
+            answer_scope = "overview"
+            retrieval_strategy = "overview"
+            requires_document_expansion = False
+            rule_confidence = 0.80
+
+        if "multiproduct" in q:
+            answer_scope = "comprehensive"
+            retrieval_strategy = "single_document"
+            requires_document_expansion = True
+            section = "ServiceNow Lead Management"
+            topic_tags = sorted(set(topic_tags + ["multiproduct", "servicenow"]))
+            rule_confidence = 0.90
+
+        retrieval_query = expand_search_query(q, product_family, topic_tags)
+
+        return {
+            "product": product_family,
+            "product_family": product_family,
+            "section": section,
+            "source_type": source_type,
+            "main_category": main_category,
+            "topic_tags": topic_tags,
+            "retrieval_query": retrieval_query,
+            "suggested_num_results": 20 if retrieval_strategy == "multi_document" else 12,
+            "answer_scope": answer_scope,
+            "requires_document_expansion": requires_document_expansion,
+            "retrieval_strategy": retrieval_strategy,
+            "confidence": rule_confidence,
+            "reason": "Rule router result",
+        }
+
+    # -------------------------------------------------------------------------
+    # LLM Classifier
+    # -------------------------------------------------------------------------
+    def _build_classifier_prompt(self, question: str, rule_route: Dict[str, Any]) -> str:
+        return f"""
+You are a query router for Jazz ProcessHub, a Bedrock Knowledge Base containing Jazz Business process articles and attachments.
+
+Return ONLY valid JSON. Do not output markdown.
+
+Use the rule router as a hint, but correct it if clearly wrong.
+
+Important business defaults:
+- "gsm packages", "gsm bundles", "gsm boltons", "gsm base plans" mean complete product/package list.
+- "quantica tats", "cloud tats", "billing tat", "device tat" mean complete TAT lookup.
+- "how to", "process", "workflow", "manual", "SOP", "steps" mean full procedure/manual answer.
+- "portal", "link", "url" means portal lookup.
+- "form", "template", "agreement", "annexure", "order form", "SOF" means supporting document lookup.
+- "multiproduct" is a ServiceNow workflow/topic, not a real product family.
+
+Allowed metadata values currently indexed:
+product: {json.dumps(ALLOWED_METADATA["product"])}
+section: {json.dumps(ALLOWED_METADATA["section"])}
+source_type: {json.dumps(ALLOWED_METADATA["source_type"])}
+main_category: {json.dumps(ALLOWED_METADATA["main_category"])}
+
+Answer scopes:
+- brief
+- overview
+- focused
+- comprehensive
+
+Retrieval strategies:
+- overview
+- standard
+- single_document
+- multi_document
+- portal_lookup
+- supporting_document_lookup
+
+Return this exact JSON:
+{{
+  "product": null,
+  "product_family": null,
+  "section": null,
+  "source_type": null,
+  "main_category": "Process Repository",
+  "topic_tags": [],
+  "retrieval_query": "",
+  "suggested_num_results": 10,
+  "answer_scope": "focused",
+  "requires_document_expansion": false,
+  "retrieval_strategy": "standard",
+  "confidence": 0.0,
+  "reason": "short reason, no hidden chain of thought"
+}}
+
+Rule router hint:
+{json.dumps(rule_route, ensure_ascii=False, indent=2)}
+
+User question:
+{question}
+"""
+
+    async def classify_query_metadata(self, question: str) -> Dict[str, Any]:
+        start_time = datetime.utcnow()
+        normalized_question = normalize_query(question)
+        rule_route = self._rule_route(normalized_question)
+
+        logger.info("=" * 80)
+        logger.info("QUERY CLASSIFICATION STARTED")
+        logger.info("Original question: %s", question)
+        logger.info("Normalized question: %s", normalized_question)
+        logger.info("Rule route: %s", json.dumps(rule_route, ensure_ascii=False))
+
+        prompt = self._build_classifier_prompt(normalized_question, rule_route)
+
+        body = {
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": 700,
+            "temperature": 0,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+
+        try:
+            response = await asyncio.to_thread(
+                self.bedrock_runtime.invoke_model,
+                modelId=self._get_classifier_model_id(),
+                body=json.dumps(body),
+                contentType="application/json",
+                accept="application/json",
+            )
+
+            response_body = json.loads(response["body"].read())
+            raw_text = response_body["content"][0]["text"].strip()
+            llm_route = _safe_json_loads(raw_text)
+
+            if not llm_route:
+                logger.warning("Classifier invalid JSON. Falling back to rule route | raw=%s", raw_text)
+                final_route = rule_route
+            else:
+                llm_route = self._sanitize_classification(llm_route, normalized_question)
+                final_route = self._merge_rule_and_llm_routes(rule_route, llm_route)
+
+        except Exception as e:
+            logger.error("LLM classification failed. Falling back to rule route: %s", e, exc_info=True)
+            final_route = rule_route
+
+        total_ms = (datetime.utcnow() - start_time).total_seconds() * 1000
+        logger.info("Final classification: %s", json.dumps(final_route, ensure_ascii=False))
+        logger.info("QUERY CLASSIFICATION COMPLETED | total_ms=%s", round(total_ms, 2))
+        logger.info("=" * 80)
+
+        return final_route
+
+    def _sanitize_classification(self, route: Dict[str, Any], original_question: str) -> Dict[str, Any]:
+        cleaned: Dict[str, Any] = {}
+
+        for key in ["product", "section", "source_type", "main_category"]:
+            value = route.get(key)
+            if isinstance(value, str):
+                value = value.strip()
+            cleaned[key] = value if value in ALLOWED_METADATA[key] else None
+        
+        # Never allow LLM/classifier to hard-route by source_type.
+        # Correct answer may be in article text or attachment.
+        cleaned["source_type"] = None
+
+        product_family = route.get("product_family") or cleaned.get("product")
+        if isinstance(product_family, str):
+            product_family = product_family.strip().lower()
+        cleaned["product_family"] = product_family if product_family in REAL_PRODUCT_FAMILIES else None
+
+        topic_tags = route.get("topic_tags") or []
+        if not isinstance(topic_tags, list):
+            topic_tags = []
+        cleaned["topic_tags"] = sorted(set(str(t).strip().lower() for t in topic_tags if str(t).strip()))
+
+        retrieval_query = route.get("retrieval_query")
+        if not isinstance(retrieval_query, str) or not retrieval_query.strip():
+            retrieval_query = original_question
+        cleaned["retrieval_query"] = retrieval_query.strip()
+
+        suggested_num_results = route.get("suggested_num_results", 10)
+        try:
+            suggested_num_results = int(suggested_num_results)
+        except (TypeError, ValueError):
+            suggested_num_results = 10
+        cleaned["suggested_num_results"] = max(MIN_RETRIEVAL_RESULTS, min(suggested_num_results, MAX_RETRIEVAL_RESULTS))
+
+        answer_scope = route.get("answer_scope", "focused")
+        if answer_scope not in {"brief", "focused", "comprehensive", "overview"}:
+            answer_scope = "focused"
+        cleaned["answer_scope"] = answer_scope
+
+        strategy = route.get("retrieval_strategy", "standard")
+        if strategy not in {
+            "overview",
+            "standard",
+            "single_document",
+            "multi_document",
+            "portal_lookup",
+            "supporting_document_lookup",
+        }:
+            strategy = "standard"
+        cleaned["retrieval_strategy"] = strategy
+
+        requires_document_expansion = route.get("requires_document_expansion", False)
+        cleaned["requires_document_expansion"] = bool(requires_document_expansion)
+
+        if cleaned["answer_scope"] == "overview":
+            cleaned["requires_document_expansion"] = False
+
+        confidence = route.get("confidence", 0)
+        try:
+            confidence = float(confidence)
+        except (TypeError, ValueError):
+            confidence = 0
+        cleaned["confidence"] = max(0, min(confidence, 1))
+
+        reason = route.get("reason", "")
+        cleaned["reason"] = reason if isinstance(reason, str) else ""
+
+        return cleaned
+
+    def _merge_rule_and_llm_routes(self, rule_route: Dict[str, Any], llm_route: Dict[str, Any]) -> Dict[str, Any]:
+        final = {**llm_route}
+
+        rule_scope = rule_route.get("answer_scope")
+        rule_strategy = rule_route.get("retrieval_strategy")
+        rule_conf = float(rule_route.get("confidence", 0) or 0)
+        llm_conf = float(llm_route.get("confidence", 0) or 0)
+
+        protected_strategies = {
+            "multi_document",
+            "single_document",
+            "portal_lookup",
+            "supporting_document_lookup",
+        }
+
+        # Protect deterministic business routes like gsm packages, quantica tat, multiproduct.
+        if rule_strategy in protected_strategies and rule_conf >= 0.82:
+            final["answer_scope"] = rule_scope
+            final["retrieval_strategy"] = rule_strategy
+            final["requires_document_expansion"] = rule_route.get("requires_document_expansion", False)
+            final["reason"] = f"Rule-protected route applied. LLM reason: {llm_route.get('reason', '')}"
+
+        for key in ["product", "product_family", "section", "main_category"]:
+            if not final.get(key) and rule_route.get(key):
+                final[key] = rule_route[key]
+
+        topic_tags = sorted(set((final.get("topic_tags") or []) + (rule_route.get("topic_tags") or [])))
+        final["topic_tags"] = topic_tags
+
+        final["retrieval_query"] = expand_search_query(
+            final.get("retrieval_query") or rule_route.get("retrieval_query") or "",
+            final.get("product_family") or final.get("product"),
+            topic_tags,
+        )
+
+        # Never allow source_type to become a hard retrieval route/filter.
+        # The correct answer may be in article text or an attachment/manual.
+        final["source_type"] = None
+
+        final["confidence"] = max(rule_conf, llm_conf)
+        return final
+
+    # -------------------------------------------------------------------------
+    # Retrieval attempts
+    # -------------------------------------------------------------------------
+    def _build_retrieval_config(
+        self,
+        num_results: int,
+        metadata_filter: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        config = {
             "vectorSearchConfiguration": {
-                "numberOfResults": num_results
+                "numberOfResults": num_results,
             }
         }
+
         if metadata_filter:
             config["vectorSearchConfiguration"]["filter"] = metadata_filter
-            logger.info("🔖 Metadata filter applied: %s", metadata_filter)
+
         return config
 
-    # -------------------------
-    # Source extraction helpers
-    # -------------------------
+    def _build_progressive_retrieval_attempts(
+        self,
+        classification: Dict[str, Any],
+        normalized_question: str,
+        requested_num_results: int,
+    ) -> List[RetrievalAttempt]:
+        query = classification.get("retrieval_query") or normalized_question
+        query = normalize_query(query)
+
+        strategy = classification.get("retrieval_strategy", "standard")
+        product = classification.get("product") or classification.get("product_family")
+        section = classification.get("section")
+        source_type = classification.get("source_type")
+        main_category = classification.get("main_category") or "Process Repository"
+
+        suggested = classification.get("suggested_num_results", requested_num_results)
+        try:
+            suggested = int(suggested)
+        except (TypeError, ValueError):
+            suggested = requested_num_results
+
+        num_results = max(requested_num_results, suggested)
+        num_results = max(MIN_RETRIEVAL_RESULTS, min(num_results, MAX_RETRIEVAL_RESULTS))
+
+        attempts: List[RetrievalAttempt] = []
+
+        if strategy == "portal_lookup":
+            attempts.append(
+                RetrievalAttempt(
+                    name="portal_root_filter",
+                    query=query,
+                    num_results=10,
+                    metadata_filter=_equals_filter("main_category", "Portal Links"),
+                )
+            )
+            attempts.append(RetrievalAttempt("portal_no_filter", query, 10, None))
+            return attempts
+
+        if strategy == "supporting_document_lookup":
+            attempts.append(
+                RetrievalAttempt(
+                    name="supporting_docs_root_filter",
+                    query=query,
+                    num_results=15,
+                    metadata_filter=_equals_filter("main_category", "Supporting Documents"),
+                )
+            )
+            attempts.append(
+                RetrievalAttempt(
+                    name="supporting_docs_attachments",
+                    query=query,
+                    num_results=15,
+                    metadata_filter=_and_filter([
+                        _equals_filter("main_category", "Supporting Documents"),
+                        _equals_filter("source_type", "attachment"),
+                    ]),
+                )
+            )
+            attempts.append(RetrievalAttempt("supporting_docs_no_filter", query, 15, None))
+            return attempts
+
+        # Safe first attempt: Process Repository root only.
+        attempts.append(
+            RetrievalAttempt(
+                name="process_repository_root_only",
+                query=query,
+                num_results=num_results,
+                metadata_filter=_equals_filter("main_category", main_category) if main_category else None,
+            )
+        )
+
+        # Real product family only. Do not hard-filter multiproducts.
+        if product in REAL_PRODUCT_FAMILIES:
+            attempts.append(
+                RetrievalAttempt(
+                    name="product_family_filter",
+                    query=query,
+                    num_results=num_results,
+                    metadata_filter=_and_filter([
+                        _equals_filter("main_category", "Process Repository"),
+                        _equals_filter("product", product),
+                    ]),
+                )
+            )
+
+        # Section filter is an attempt, not a blocker.
+        if section in ALLOWED_METADATA["section"]:
+            attempts.append(
+                RetrievalAttempt(
+                    name="section_filter",
+                    query=query,
+                    num_results=num_results,
+                    metadata_filter=_and_filter([
+                        _equals_filter("main_category", "Process Repository"),
+                        _equals_filter("section", section),
+                    ]),
+                )
+            )
+
+
+        attempts.append(RetrievalAttempt("no_filter_broad", query, num_results, None))
+
+        unique: List[RetrievalAttempt] = []
+        seen = set()
+
+        for attempt in attempts:
+            key = (attempt.query, json.dumps(attempt.metadata_filter, sort_keys=True), attempt.num_results)
+            if key not in seen:
+                seen.add(key)
+                unique.append(attempt)
+
+        return unique
+
+    async def _call_bedrock_retrieve(
+        self,
+        retrieval_query: str,
+        retrieval_config: Dict[str, Any],
+    ) -> List[Dict[str, Any]]:
+        response = await asyncio.to_thread(
+            self.bedrock_agent_runtime.retrieve,
+            knowledgeBaseId=settings.KNOWLEDGE_BASE_ID,
+            retrievalQuery={"text": retrieval_query},
+            retrievalConfiguration=retrieval_config,
+        )
+        return response.get("retrievalResults", [])
+
+    async def _run_progressive_retrieval(
+        self,
+        attempts: List[RetrievalAttempt],
+    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        all_raw: List[Dict[str, Any]] = []
+        attempt_logs: List[Dict[str, Any]] = []
+        seen = set()
+
+        for attempt in attempts:
+            config = self._build_retrieval_config(attempt.num_results, attempt.metadata_filter)
+
+            logger.info(
+                "Retrieval attempt started | name=%s | num_results=%s | filter=%s | query=%s",
+                attempt.name,
+                attempt.num_results,
+                json.dumps(attempt.metadata_filter, ensure_ascii=False),
+                attempt.query,
+            )
+
+            try:
+                raw_results = await self._call_bedrock_retrieve(attempt.query, config)
+            except Exception as e:
+                logger.error("Retrieval attempt failed | name=%s | error=%s", attempt.name, e, exc_info=True)
+                attempt_logs.append({"name": attempt.name, "error": str(e), "raw_results": 0})
+                continue
+
+            attempt_logs.append({
+                "name": attempt.name,
+                "raw_results": len(raw_results),
+                "metadata_filter": attempt.metadata_filter,
+                "query": attempt.query,
+            })
+
+            logger.info("Retrieval attempt completed | name=%s | raw_results=%s", attempt.name, len(raw_results))
+
+            for item in raw_results:
+                location = item.get("location", {})
+                content_text = item.get("content", {}).get("text", "")
+                fingerprint = json.dumps(location, sort_keys=True) + "::" + content_text[:200]
+
+                if fingerprint in seen:
+                    continue
+
+                seen.add(fingerprint)
+                item["_retrieval_attempt"] = attempt.name
+                all_raw.append(item)
+
+        return all_raw, attempt_logs
+
+    # -------------------------------------------------------------------------
+    # Chunk parsing
+    # -------------------------------------------------------------------------
+    def _extract_uri_from_location(self, location: Dict[str, Any]) -> Optional[str]:
+        if not location:
+            return None
+
+        if "s3Location" in location:
+            s3 = location["s3Location"]
+
+            if "uri" in s3:
+                return s3["uri"]
+
+            if "bucketName" in s3 and "objectKey" in s3:
+                return f"s3://{s3['bucketName']}/{s3['objectKey']}"
+
+        return location.get("uri")
+
+    def _parse_retrieval_results(
+        self,
+        raw_results: List[Dict[str, Any]],
+    ) -> Tuple[List[Dict[str, Any]], Dict[str, int]]:
+        chunks = []
+        stats = {
+            "skipped_no_uri": 0,
+            "skipped_metadata_json": 0,
+            "skipped_empty_content": 0,
+        }
+
+        for idx, item in enumerate(raw_results, start=1):
+            uri = self._extract_uri_from_location(item.get("location", {}))
+            metadata = item.get("metadata", {}) or {}
+            score = item.get("score", 0.0) or 0.0
+            content_text = (
+                item.get("content", {}).get("text", "")
+                or metadata.get("x-amz-bedrock-kb-description", "")
+            )
+
+            if not uri:
+                stats["skipped_no_uri"] += 1
+                continue
+
+            if uri.endswith(".metadata.json"):
+                stats["skipped_metadata_json"] += 1
+                continue
+
+            if not content_text.strip():
+                stats["skipped_empty_content"] += 1
+                continue
+
+            title = metadata.get("file_name") or uri.split("/")[-1]
+            article_number = metadata.get("article_number") or extract_article_number(uri)
+            attachment_hash = metadata.get("attachment_file_hash")
+            document_id = metadata.get("document_id") or attachment_hash or metadata.get("file_name") or uri
+
+            chunks.append({
+                "rank": idx,
+                "score": round(float(score), 4),
+                "uri": uri,
+                "title": title,
+                "article_num": article_number,
+                "document_id": document_id,
+                "metadata": metadata,
+                "content": content_text,
+                "content_length": len(content_text),
+                "preview": content_text[:700],
+                "retrieval_attempt": item.get("_retrieval_attempt"),
+            })
+
+        return chunks, stats
 
     def _presign_uri(self, s3_uri: str, expires: int = 3600) -> Optional[str]:
-        """Generate a pre-signed URL for an S3 URI. Returns None on failure."""
         try:
             if not s3_uri or not s3_uri.startswith("s3://"):
                 return None
-            without_prefix = s3_uri[5:]
-            bucket, _, key = without_prefix.partition("/")
+
+            bucket_key = s3_uri[5:]
+            bucket, _, key = bucket_key.partition("/")
+
+            if not bucket or not key:
+                return None
+
             return self.s3_client.generate_presigned_url(
                 "get_object",
                 Params={"Bucket": bucket, "Key": key},
                 ExpiresIn=expires,
             )
         except Exception as e:
-            logger.warning("Failed to presign %s: %s", s3_uri, e)
+            logger.error("Failed to presign URI %s: %s", s3_uri, e, exc_info=True)
             return None
 
-    def _extract_uri_from_location(self, location: Dict) -> Optional[str]:
-        if not location:
-            return None
-
-        if "s3Location" in location:
-            s3 = location["s3Location"]
-            if "uri" in s3:
-                return s3["uri"]
-            if "bucketName" in s3 and "objectKey" in s3:
-                return f"s3://{s3['bucketName']}/{s3['objectKey']}"
-
-        if "uri" in location:
-            return location["uri"]
-
-        return None
-
-    # -------------------------
-    # Retrieve API (sources & chunks)
-    # -------------------------
-
-    def _retrieve_sources_and_chunks(
-        self,
-        query: str,
-        num_results: int
-    ) -> tuple[List[Dict], List[Dict]]:
-        """
-        Retrieve both sources (for UI) and full chunks (for logging).
-        Returns: (sources, chunks)
-        """
-        response = self.bedrock_agent_runtime.retrieve(
-            knowledgeBaseId=settings.KNOWLEDGE_BASE_ID,
-            retrievalQuery={"text": query},
-            retrievalConfiguration=self._build_retrieval_config(num_results)
+    # -------------------------------------------------------------------------
+    # Routing and expansion
+    # -------------------------------------------------------------------------
+    def _article_key(self, chunk: Dict[str, Any]) -> str:
+        return (
+            chunk.get("article_num")
+            or chunk.get("metadata", {}).get("article_number")
+            or chunk.get("uri", "")
         )
 
-        results = response.get("retrievalResults", [])
+    def _score_articles(
+        self,
+        chunks: List[Dict[str, Any]],
+        classification: Dict[str, Any],
+    ) -> List[Tuple[str, float, List[Dict[str, Any]]]]:
+        groups: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
 
-        sources   = []
-        chunks    = []
-        seen_uris = set()
+        for chunk in chunks:
+            groups[self._article_key(chunk)].append(chunk)
 
-        for idx, item in enumerate(results, start=1):
-            uri          = self._extract_uri_from_location(item.get("location", {}))
-            score        = item.get("score", 0.0)
-            content_text = (
-                item.get("content", {}).get("text", "")
-                or item.get("metadata", {}).get("x-amz-bedrock-kb-description", "")
+        q = (classification.get("retrieval_query") or "").lower()
+        topic_tags = set(classification.get("topic_tags") or [])
+
+        scored = []
+
+        for article_key, article_chunks in groups.items():
+            frequency = len(article_chunks)
+            best_score = max((c.get("score", 0) or 0) for c in article_chunks)
+            title_text = " ".join((c.get("title") or "") for c in article_chunks).lower()
+            metadata_text = " ".join(json.dumps(c.get("metadata", {}), ensure_ascii=False).lower() for c in article_chunks)
+
+            lexical_bonus = 0.0
+            for token in re.findall(r"[a-z0-9]+", q):
+                if len(token) >= 4 and (token in title_text or token in metadata_text):
+                    lexical_bonus += 0.05
+
+            tag_bonus = 0.0
+
+            if "multiproduct" in topic_tags and "multi" in title_text:
+                tag_bonus += 0.4
+
+            if "servicenow" in topic_tags and (
+                "servicenow" in title_text
+                or "service now" in title_text
+                or "lead management" in metadata_text
+            ):
+                tag_bonus += 0.25
+
+            if "packages" in topic_tags and any(t in title_text for t in ["package", "bundle", "bolton", "plan"]):
+                tag_bonus += 0.25
+
+            if "tat" in topic_tags and any(t in metadata_text or t in title_text for t in ["tat", "timeline", "sla", "turnaround"]):
+                tag_bonus += 0.2
+
+            score = (frequency * 0.35) + best_score + lexical_bonus + tag_bonus
+            scored.append((article_key, score, article_chunks))
+
+        scored.sort(key=lambda x: x[1], reverse=True)
+        return scored
+
+    def _route_by_retrieval_signal(
+        self,
+        chunks: List[Dict[str, Any]],
+        classification: Dict[str, Any],
+    ) -> Tuple[str, bool, str]:
+        """
+        Important rule:
+        comprehensive intent is NEVER downgraded to focused.
+
+        If chunks are spread, we treat it as comprehensive multi-document,
+        not as a focused answer.
+        """
+        llm_scope = classification.get("answer_scope", "focused")
+        strategy = classification.get("retrieval_strategy", "standard")
+        llm_expansion = bool(classification.get("requires_document_expansion", False))
+
+        if not chunks:
+            return llm_scope, llm_expansion, strategy
+
+        article_counter = Counter(self._article_key(c) for c in chunks)
+        total = len(chunks)
+        top_article, top_count = article_counter.most_common(1)[0]
+        concentration = top_count / total if total else 0
+
+        logger.info(
+            "Corpus signal | total_chunks=%s | unique_articles=%s | top_article=%s | concentration=%.2f | llm_scope=%s | strategy=%s",
+            total,
+            len(article_counter),
+            top_article,
+            concentration,
+            llm_scope,
+            strategy,
+        )
+
+        if llm_scope == "overview":
+            return "overview", False, "overview"
+
+        if llm_scope == "brief":
+            return "brief", False, strategy
+
+        if llm_scope == "comprehensive":
+            if strategy == "multi_document":
+                return "comprehensive", True, "multi_document"
+            if strategy == "single_document":
+                return "comprehensive", True, "single_document"
+
+            inferred_strategy = "single_document" if concentration >= 0.5 else "multi_document"
+            return "comprehensive", True, inferred_strategy
+
+        if llm_scope == "focused":
+            if concentration >= 0.70:
+                return "comprehensive", True, "single_document"
+            return "focused", False, strategy
+
+        return llm_scope, llm_expansion, strategy
+
+    async def _load_full_document_from_s3(
+        self,
+        selected_chunk: Dict[str, Any],
+    ) -> Optional[List[Dict[str, Any]]]:
+        metadata = selected_chunk.get("metadata", {}) or {}
+
+        article_number = (
+            metadata.get("article_number")
+            or selected_chunk.get("article_num")
+            or extract_article_number(selected_chunk.get("uri", ""))
+        )
+
+        file_hash = metadata.get("attachment_file_hash")
+        file_name = metadata.get("file_name") or selected_chunk.get("title")
+        source_uri = selected_chunk.get("uri")
+
+        if not article_number or not file_hash:
+            logger.info(
+                "Full document load skipped: missing article_number or attachment_file_hash | article=%s | file_hash=%s | title=%s",
+                article_number,
+                file_hash,
+                file_name,
+            )
+            return None
+
+        bucket = self._get_full_doc_bucket()
+        prefix = self._get_full_doc_prefix().rstrip("/")
+        s3_key = f"{prefix}/{article_number}/{file_hash}.json"
+
+        try:
+            logger.info("Loading full document from S3 | bucket=%s | key=%s", bucket, s3_key)
+
+            response = await asyncio.to_thread(
+                self.s3_client.get_object,
+                Bucket=bucket,
+                Key=s3_key,
             )
 
-            
-            logger.info(f"📊 Chunk {idx}: content_length={len(content_text)}, has_content={bool(content_text)}, uri={'SET' if uri else 'NONE'}, already_seen={uri in seen_uris if uri else 'N/A'}")
+            data = json.loads(response["Body"].read().decode("utf-8"))
+            pages = data.get("pages", []) or []
 
-            if uri and uri not in seen_uris:
-                try:
-                    seen_uris.add(uri)
+            full_chunks = []
+            total_chars = 0
 
-                    is_metadata = ("/metadata/" in uri and uri.endswith(".json"))
+            for page in pages:
+                text = page.get("text", "")
 
-                    if not is_metadata and content_text.strip():
-                        logger.info(f"✅ ADDING chunk {idx}: uri={uri}, score={score:.4f}")
-                        
-                        # Extract title from URI
-                        title = uri.split('/')[-1].replace('.txt', '').replace('.pdf', '')
-                        
-                        sources.append({
-                            "uri": uri,
-                            "title": title,
-                        })
-                        chunks.append({
-                            "rank":           idx,
-                            "uri":            uri,
-                            "score":          round(score, 4),
-                            "article_num":    extract_article_number(uri),
-                            "content":        content_text,
-                            "content_length": len(content_text)
-                        })
-                    else:
-                        logger.info(f"❌ Skipped chunk {idx}: is_metadata={is_metadata}, has_content={bool(content_text.strip())}, uri={uri}")
-                
-                except Exception as e:
-                    logger.error(f"💥 Exception processing chunk {idx}: {e}", exc_info=True)
+                if not isinstance(text, str) or not text.strip():
+                    continue
 
-        return sources, chunks
-    
-    # -------------------------
-    # S3 Logging
-    # -------------------------
+                remaining_chars = MAX_FULL_DOC_CHARS - total_chars
+
+                if remaining_chars <= 0:
+                    break
+
+                if len(text) > remaining_chars:
+                    text = text[:remaining_chars]
+
+                total_chars += len(text)
+                page_number = page.get("page_number") or len(full_chunks) + 1
+                page_type = page.get("type", "page")
+                sheet_name = page.get("sheet_name")
+
+                page_metadata = {
+                    **metadata,
+                    "article_number": article_number,
+                    "file_name": data.get("file_name") or file_name,
+                    "attachment_file_hash": data.get("attachment_file_hash") or file_hash,
+                    "full_document_loaded": True,
+                    "full_document_s3_key": s3_key,
+                    "full_document_page_type": page_type,
+                    "x-amz-bedrock-kb-document-page-number": page_number,
+                }
+
+                if sheet_name:
+                    page_metadata["sheet_name"] = sheet_name
+
+                full_chunks.append({
+                    "rank": page_number,
+                    "score": selected_chunk.get("score"),
+                    "uri": source_uri,
+                    "title": data.get("file_name") or file_name,
+                    "article_num": article_number,
+                    "document_id": data.get("attachment_file_hash") or file_hash,
+                    "metadata": page_metadata,
+                    "content": text,
+                    "content_length": len(text),
+                    "preview": text[:700],
+                    "retrieval_attempt": selected_chunk.get("retrieval_attempt"),
+                })
+
+            logger.info(
+                "Full document loaded | key=%s | pages=%s | chunks_loaded=%s | total_chars=%s",
+                s3_key,
+                len(pages),
+                len(full_chunks),
+                total_chars,
+            )
+
+            return full_chunks or None
+
+        except self.s3_client.exceptions.NoSuchKey:
+            logger.warning("Full document JSON not found | bucket=%s | key=%s", bucket, s3_key)
+            return None
+
+        except Exception as e:
+            logger.warning("Full document load failed | bucket=%s | key=%s | error=%s", bucket, s3_key, e, exc_info=True)
+            return None
+
+    def _select_best_single_article_chunks(
+        self,
+        chunks: List[Dict[str, Any]],
+        classification: Dict[str, Any],
+    ) -> List[Dict[str, Any]]:
+        scored_articles = self._score_articles(chunks, classification)
+
+        if not scored_articles:
+            return chunks
+
+        best_article, best_score, best_chunks = scored_articles[0]
+
+        logger.info(
+            "Best article selected | article=%s | score=%.4f | chunks=%s",
+            best_article,
+            best_score,
+            len(best_chunks),
+        )
+
+        best_chunks.sort(
+            key=lambda c: (
+                1 if (c.get("metadata", {}) or {}).get("attachment_file_hash") else 0,
+                c.get("score", 0) or 0,
+            ),
+            reverse=True,
+        )
+
+        return best_chunks
+
+    async def _expand_single_document(
+        self,
+        chunks: List[Dict[str, Any]],
+        classification: Dict[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool, Optional[str]]:
+        selected_chunks = self._select_best_single_article_chunks(chunks, classification)
+
+        if not selected_chunks:
+            return chunks, False, "no_selected_chunks"
+
+        for selected in selected_chunks[:5]:
+            full_doc_chunks = await self._load_full_document_from_s3(selected)
+
+            if full_doc_chunks:
+                return full_doc_chunks, True, None
+
+        return selected_chunks, False, "full_document_json_not_found_or_not_loadable"
+
+    async def _expand_multi_documents(
+        self,
+        chunks: List[Dict[str, Any]],
+        classification: Dict[str, Any],
+    ) -> Tuple[List[Dict[str, Any]], bool, Optional[str]]:
+        scored_articles = self._score_articles(chunks, classification)
+
+        if not scored_articles:
+            return chunks, False, "no_scored_articles"
+
+        expanded_chunks: List[Dict[str, Any]] = []
+        loaded_any = False
+        total_chars = 0
+
+        for article_key, score, article_chunks in scored_articles[:MAX_MULTI_DOCS_TO_EXPAND]:
+            article_chunks.sort(
+                key=lambda c: (
+                    1 if (c.get("metadata", {}) or {}).get("attachment_file_hash") else 0,
+                    c.get("score", 0) or 0,
+                ),
+                reverse=True,
+            )
+
+            loaded_for_article = False
+
+            for representative in article_chunks[:3]:
+                full_doc_chunks = await self._load_full_document_from_s3(representative)
+
+                if full_doc_chunks:
+                    for c in full_doc_chunks:
+                        if total_chars + c.get("content_length", 0) > MAX_FULL_DOC_CHARS:
+                            break
+
+                        expanded_chunks.append(c)
+                        total_chars += c.get("content_length", 0)
+
+                    loaded_for_article = True
+                    loaded_any = True
+                    break
+
+            if not loaded_for_article:
+                for c in article_chunks:
+                    if total_chars + c.get("content_length", 0) > MAX_FULL_DOC_CHARS:
+                        break
+
+                    expanded_chunks.append(c)
+                    total_chars += c.get("content_length", 0)
+
+            if total_chars >= MAX_FULL_DOC_CHARS:
+                break
+
+        if expanded_chunks:
+            return expanded_chunks, loaded_any, None if loaded_any else "used_retrieved_chunks_for_multi_doc"
+
+        return chunks, False, "multi_doc_expansion_failed"
+
+    # -------------------------------------------------------------------------
+    # Public retrieval method
+    # -------------------------------------------------------------------------
+    async def retrieve_only(
+        self,
+        question: str,
+        num_results: int = 10,
+    ) -> Dict[str, Any]:
+        start_time = datetime.utcnow()
+
+        logger.info("=" * 80)
+        logger.info("RETRIEVE STARTED")
+        logger.info("Original question: %s", question)
+
+        normalized_question = normalize_query(question)
+        classification = await self.classify_query_metadata(question)
+
+        attempts = self._build_progressive_retrieval_attempts(
+            classification=classification,
+            normalized_question=normalized_question,
+            requested_num_results=num_results,
+        )
+
+        raw_results, attempt_logs = await self._run_progressive_retrieval(attempts)
+        chunks, parse_stats = self._parse_retrieval_results(raw_results)
+
+        answer_scope, requires_expansion, retrieval_strategy = self._route_by_retrieval_signal(chunks, classification)
+
+        full_document_loaded = False
+        full_document_fallback_reason = None
+
+        if requires_expansion and chunks:
+            if retrieval_strategy == "multi_document":
+                chunks, full_document_loaded, full_document_fallback_reason = await self._expand_multi_documents(chunks, classification)
+            else:
+                chunks, full_document_loaded, full_document_fallback_reason = await self._expand_single_document(chunks, classification)
+
+        sources = [
+            {
+                "rank": chunk.get("rank"),
+                "score": chunk.get("score"),
+                "uri": chunk.get("uri"),
+                "title": chunk.get("title"),
+                "article_num": chunk.get("article_num"),
+                "document_id": chunk.get("document_id"),
+                "metadata": chunk.get("metadata", {}),
+            }
+            for chunk in chunks
+        ]
+
+        total_ms = (datetime.utcnow() - start_time).total_seconds() * 1000
+
+        logger.info(
+            "RETRIEVE COMPLETED | chunks=%s | answer_scope=%s | strategy=%s | full_document_loaded=%s | fallback_reason=%s | total_ms=%s",
+            len(chunks),
+            answer_scope,
+            retrieval_strategy,
+            full_document_loaded,
+            full_document_fallback_reason,
+            round(total_ms, 2),
+        )
+        logger.info("=" * 80)
+
+        return {
+            "query": question,
+            "normalized_question": normalized_question,
+            "retrieval_query": classification.get("retrieval_query"),
+            "classification": classification,
+            "retrieval_attempts": attempt_logs,
+            "metadata_filter": None,
+            "num_results_requested": max(num_results, classification.get("suggested_num_results", num_results)),
+            "total_chunks": len(chunks),
+            "chunks": chunks,
+            "sources": sources,
+            "answer_scope": answer_scope,
+            "retrieval_strategy": retrieval_strategy,
+            "full_document_loaded": full_document_loaded,
+            "full_document_fallback_reason": full_document_fallback_reason,
+            "parse_stats": parse_stats,
+        }
+
+    # -------------------------------------------------------------------------
+    # Generation
+    # -------------------------------------------------------------------------
+    def _build_context_from_chunks(self, chunks: List[Dict[str, Any]]) -> str:
+        context_parts = []
+
+        for chunk in chunks:
+            context_parts.append(
+                f"""
+[Chunk Rank: {chunk.get("rank")}]
+[Score: {chunk.get("score")}]
+[Source: {chunk.get("uri")}]
+[Title: {chunk.get("title")}]
+[Article: {chunk.get("article_num")}]
+[Document ID: {chunk.get("document_id")}]
+[Metadata: {json.dumps(chunk.get("metadata", {}), ensure_ascii=False)}]
+
+{chunk.get("content", "")}
+"""
+            )
+
+        return "\n\n---\n\n".join(context_parts)
+
+    def _build_generation_prompt(
+        self,
+        question: str,
+        chunks: List[Dict[str, Any]],
+        answer_scope: str = "focused",
+        retrieval_strategy: str = "standard",
+    ) -> str:
+        context = self._build_context_from_chunks(chunks)
+
+        if answer_scope == "overview":
+            scope_instruction = """
+RESPONSE MODE: OVERVIEW
+- The user wants a broad explanation.
+- Summarize the main ideas from all relevant sources.
+- Do not deep-dive into one document unless required.
+"""
+        elif answer_scope == "comprehensive" and retrieval_strategy == "multi_document":
+            scope_instruction = """
+RESPONSE MODE: COMPREHENSIVE MULTI-DOCUMENT
+- The user wants complete coverage across multiple sources.
+- Combine all relevant documents carefully.
+- Deduplicate repeated items.
+- For packages/plans/bundles/rates, produce complete grouped tables or lists.
+- For TAT/timeline/SLA questions, extract only explicitly stated values.
+- If a value is not specified, write "Not specified".
+"""
+        elif answer_scope == "comprehensive":
+            scope_instruction = """
+RESPONSE MODE: COMPREHENSIVE SINGLE-DOCUMENT
+- The user wants a full process, manual, SOP, policy, or workflow answer.
+- Extract all relevant steps, roles, approvals, conditions, exceptions, TATs, tables, and downstream stages.
+- If metadata contains full_document_loaded=true, treat the context as full-document pages/sheets.
+For Excel/workbook sources:
+- Treat each sheet as mandatory coverage.
+- First identify all sheet names/pages present in the context.
+- Create a coverage checklist.
+- Do not finish the answer until every sheet/page has either:
+  1. a full extracted table/list, or
+  2. a clear note saying the sheet had no detailed rows.
+- For GSM packages specifically, include Data/SMS/WhatsApp, Voice Bolt-ons, IDD Bolton, Control Bolton, Managed Prepaid, NTC, PBC, CTO, and Pro/Control/Bizz/Elite/Smart Karobar sections.
+"""
+        elif answer_scope == "brief":
+            scope_instruction = """
+RESPONSE MODE: BRIEF
+- Answer directly in a short paragraph or small bullet list.
+"""
+        else:
+            scope_instruction = """
+RESPONSE MODE: FOCUSED
+- Answer directly from the retrieved context.
+- Include all relevant details, but stay focused on the question.
+"""
+
+        return f"""
+You are Bizzy, a ProcessHub assistant for Jazz Business.
+Answer using only the retrieved context.
+
+{scope_instruction}
+
+CORE RULES:
+- Do not use external knowledge.
+- Do not invent steps, prices, TATs, approvals, names, links, or policies.
+- If information is missing, clearly say what is missing.
+- If multiple documents conflict, mention the conflict and prefer the more specific source.
+- Use Markdown tables for packages, rates, roles, TATs, timelines, or structured data.
+- Include a final "Sources Used" section listing article numbers/titles used.
+
+PROCESS / WORKFLOW RULES:
+- For process, workflow, ServiceNow, lead, lock, onboarding, billing, approval, or TAT questions, include:
+  A. Direct answer / main workflow.
+  B. Step-by-step process.
+  C. TATs / timelines if present.
+  D. Required documents / inputs if present.
+  E. Responsible teams / approvals if present.
+  F. Important notes / exceptions if present.
+
+CATALOG / PACKAGE RULES:
+- For packages, plans, bundles, boltons, rates, or product catalog queries, check all provided sources.
+- Deduplicate overlapping records.
+- Group by article/product/type where helpful.
+- Do not assume one source contains everything.
+
+TAT RULES:
+- Extract only explicit TAT/timeline/SLA values from the context.
+- If a step has no TAT in the source, write "Not specified" rather than guessing.
+
+Context:
+<context>
+{context}
+</context>
+
+User question:
+<question>
+{question}
+</question>
+
+Answer:
+"""
+
+    async def generate_from_chunks(
+        self,
+        question: str,
+        chunks: List[Dict[str, Any]],
+        max_tokens: int = 8000,
+        answer_scope: str = "focused",
+        retrieval_strategy: str = "standard",
+    ) -> Dict[str, Any]:
+        if not chunks:
+            return {
+                "answer": "I could not find enough relevant information in the ProcessHub sources for this question.",
+                "chunks_used": 0,
+            }
+
+        prompt = self._build_generation_prompt(question, chunks, answer_scope, retrieval_strategy)
+
+        body = {
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": max_tokens,
+            "temperature": 0.2,
+            "messages": [{"role": "user", "content": prompt}],
+        }
+
+        response = await asyncio.to_thread(
+            self.bedrock_runtime.invoke_model,
+            modelId=settings.BEDROCK_MODEL_ARN,
+            body=json.dumps(body),
+            contentType="application/json",
+            accept="application/json",
+        )
+
+        response_body = json.loads(response["body"].read())
+        answer = response_body["content"][0]["text"]
+
+        return {
+            "answer": answer,
+            "chunks_used": len(chunks),
+        }
+
+    # -------------------------------------------------------------------------
+    # Chat
+    # -------------------------------------------------------------------------
+    async def chat(
+        self,
+        question: str,
+        session_id: Optional[str] = None,
+        num_results: int = 10,
+    ) -> Dict[str, Any]:
+        start_time = datetime.utcnow()
+
+        if is_conversational(question):
+            return {
+                "answer": "Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?",
+                "sources": [],
+                "chunks": [],
+                "session_id": session_id,
+                "metadata": {"type": "conversational"},
+            }
+
+        retrieval = await self.retrieve_only(
+            question=question,
+            num_results=num_results,
+        )
+
+        chunks = retrieval["chunks"]
+        answer_scope = retrieval["answer_scope"]
+        retrieval_strategy = retrieval.get("retrieval_strategy", "standard")
+
+        generation = await self.generate_from_chunks(
+            question=question,
+            chunks=chunks,
+            answer_scope=answer_scope,
+            retrieval_strategy=retrieval_strategy,
+        )
+
+        sources = self._deduplicate_sources(retrieval["sources"])[:3]
+        total_ms = (datetime.utcnow() - start_time).total_seconds() * 1000
+
+        if getattr(settings, "ENABLE_QUERY_LOGGING", False):
+            await self._log_to_s3(
+                query=question,
+                answer=generation["answer"],
+                session_id=session_id,
+                chunks=chunks,
+                metadata={
+                    "normalized_question": retrieval["normalized_question"],
+                    "retrieval_query": retrieval["retrieval_query"],
+                    "classification": retrieval["classification"],
+                    "retrieval_attempts": retrieval["retrieval_attempts"],
+                    "answer_scope": answer_scope,
+                    "retrieval_strategy": retrieval_strategy,
+                    "full_document_loaded": retrieval.get("full_document_loaded"),
+                    "full_document_fallback_reason": retrieval.get("full_document_fallback_reason"),
+                    "parse_stats": retrieval.get("parse_stats"),
+                    "total_ms": round(total_ms, 2),
+                },
+            )
+
+        return {
+            "answer": generation["answer"],
+            "sources": sources,
+            "chunks": chunks,
+            "session_id": session_id,
+            "metadata": {
+                "normalized_question": retrieval["normalized_question"],
+                "retrieval_query": retrieval["retrieval_query"],
+                "classification": retrieval["classification"],
+                "retrieval_attempts": retrieval["retrieval_attempts"],
+                "metadata_filter": retrieval.get("metadata_filter"),
+                "num_results_requested": retrieval["num_results_requested"],
+                "total_chunks": retrieval["total_chunks"],
+                "chunks_used": generation["chunks_used"],
+                "answer_scope": answer_scope,
+                "retrieval_strategy": retrieval_strategy,
+                "full_document_loaded": retrieval.get("full_document_loaded"),
+                "full_document_fallback_reason": retrieval.get("full_document_fallback_reason"),
+                "parse_stats": retrieval.get("parse_stats"),
+                "total_ms": round(total_ms, 2),
+            },
+        }
+
+    def _deduplicate_sources(self, sources: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        seen = set()
+        unique_sources = []
+
+        for source in sources:
+            uri = source.get("uri")
+
+            if not uri or uri in seen:
+                continue
+
+            source = dict(source)
+            source["url"] = self._presign_uri(uri)
+            seen.add(uri)
+            unique_sources.append(source)
+
+        for idx, source in enumerate(unique_sources, start=1):
+            source["rank"] = idx
+            source["is_primary"] = idx == 1
+
+        return unique_sources
 
     async def _log_to_s3(
         self,
         query: str,
         answer: str,
         session_id: Optional[str],
-        chunks: List[Dict]
+        chunks: List[Dict[str, Any]],
+        metadata: Optional[Dict[str, Any]] = None,
     ) -> None:
-        """Save query interaction to S3."""
-        if not settings.ENABLE_QUERY_LOGGING:
-            return
-
         try:
-            now            = datetime.utcnow()
-            timestamp_iso  = now.isoformat()
-            date_folder    = now.strftime("%Y-%m-%d")
+            if not getattr(settings, "ENABLE_QUERY_LOGGING", False):
+                return
+
+            if not settings.LOG_BUCKET_NAME:
+                logger.warning("S3 logging skipped: LOG_BUCKET_NAME missing")
+                return
+
+            now = datetime.utcnow()
+            date_folder = now.strftime("%Y-%m-%d")
             file_timestamp = now.strftime("%H-%M-%S-%f")[:-3]
-            filename       = f"{file_timestamp}.json"
-            s3_key         = f"{settings.LOG_PREFIX}/{date_folder}/{filename}"
+            s3_key = f"{settings.LOG_PREFIX}/{date_folder}/{file_timestamp}.json"
 
             log_data = {
-                "timestamp":      timestamp_iso,
-                "query":          query,
-                "session_id":     session_id or "no-session",
-                "answer_preview": answer[:200] + "..." if len(answer) > 200 else answer,
-                "total_chunks":   len(chunks),
-                "chunks":         chunks
+                "timestamp": now.isoformat(),
+                "query": query,
+                "session_id": session_id or "no-session",
+                "answer": answer,
+                "metadata": metadata or {},
+                "total_chunks": len(chunks),
+                "chunks": chunks,
             }
 
             await asyncio.to_thread(
                 self.s3_client.put_object,
                 Bucket=settings.LOG_BUCKET_NAME,
                 Key=s3_key,
-                Body=json.dumps(log_data, indent=2),
-                ContentType="application/json"
+                Body=json.dumps(log_data, indent=2, ensure_ascii=False),
+                ContentType="application/json",
             )
-
-            logger.info(f"💾 Logged to S3: s3://{settings.LOG_BUCKET_NAME}/{s3_key}")
 
         except Exception as e:
-            logger.error(f"❌ Failed to log to S3: {e}", exc_info=True)
+            logger.error("Failed to log query to S3: %s", e, exc_info=True)
 
-    # -------------------------
-    # Prompt
-    # -------------------------
-
-    def _build_system_prompt(self) -> str:
-        return (
-            "You are Bizzy, a ProcessHub assistant for Jazz Business. "
-            "You provide accurate, complete, and well-structured information to users based on the retrieved sources.\n\n"
-
-            "CORE INSTRUCTIONS:\n"
-            "- Always deliver **comprehensive and detailed** answers for broad or general queries.\n"
-            "- When the user asks for 'complete detail', 'full information', or similar, extract and present **all relevant categories, variants, and structured data** from the sources.\n"
-            "- Do not give short summaries or partial overviews unless the user explicitly asks for 'summary' or 'overview'.\n"
-            "- Intelligently combine information from **all** retrieved sources — do not stop after the first matching source.\n\n"
-
-            "CONFLICT RESOLUTION:\n"
-            "- If two sources contain the same data with different values, always prefer the source that is more specific, more detailed, or has more complete column/row data.\n"
-            "- Never silently drop conflicting data — present the most complete version.\n\n"
-
-            "PRESENTATION RULES:\n"
-            "- Use clean, well-formatted Markdown tables for any lists of plans, packages, rates, or structured data.\n"
-            "- Include all important columns and values available in the source.\n"
-            "- Organize the response with clear headings and logical sections.\n"
-            "- Add brief clarifying notes only when the source contains important conditions or exceptions.\n"
-            "- Prioritize completeness and clarity.\n\n"
-
-            "COVERAGE:\n"
-            "- For queries about packages or bolt-ons, always check ALL retrieved sources for: base plans, bolt-ons, bundles, overage rates, and special plans.\n"
-            "- Do not assume one source contains everything — combine across all retrieved results.\n\n"
-
-            "GROUNDING:\n"
-            "- Answer strictly using only the information in the <context>.\n"
-            "- Do not add any external knowledge or hallucinate details.\n"
-            "- If the sources do not contain sufficient information, clearly state it.\n\n"
-
-            "STYLE:\n"
-            "- Be professional, clear, thorough, and user-friendly.\n"
-            "- Use Markdown formatting effectively.\n"
-            "- Use emojis sparingly and only for better readability (✅ 📋 🔒).\n\n"
-
-            "Here are the search results:\n"
-            "<context>\n"
-            "$search_results$\n"
-            "</context>\n\n"
-
-            "User question:\n"
-            "<question>\n"
-            "$query$\n"
-            "</question>\n\n"
-
-            "$output_format_instructions$\n"
-        )
-
-
-    # -------------------------
-    # Main public method
-    # -------------------------
-
-    async def generate_response(
-        self,
-        question: str,
-        session_id: Optional[str] = None,
-        num_results: int = 20
-    ) -> Dict:
-        try:
-
-            import time
-            start_total = time.time()
-            logger.info("🚀 Starting generate_response (question length=%d)", len(question))
-            # 1. Handle Greetings (Stateless)
-            if is_conversational(question):
-                return {
-                    "answer":     "Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?",
-                    "sources":    [],
-                    "session_id": session_id,
-                    "metadata":   {"type": "conversational", "session_id": session_id}
-                }
-
-            # Add this line HERE 👇
-            logger.info("✅ Step 1: Greetings handling (latency=%.1f ms)", (time.time() - start_total)*1000)
-
-            normalized_question = normalize_query(question)
-            if normalized_question != question:
-                logger.info(f"🔄 [NORMALIZE] '{question}' → '{normalized_question}'")
-
-
-            # 3. Build Base Request
-            request_params = {
-                "input": {"text": normalized_question},
-                "retrieveAndGenerateConfiguration": {
-                    "type": "KNOWLEDGE_BASE",
-                    "knowledgeBaseConfiguration": {
-                        "knowledgeBaseId":        settings.KNOWLEDGE_BASE_ID,
-                        "modelArn":               settings.BEDROCK_MODEL_ARN,
-                        "retrievalConfiguration": self._build_retrieval_config(num_results),
-                        "generationConfiguration": {
-                            "inferenceConfig": {
-                                "textInferenceConfig": {
-                                    "maxTokens": 16000,
-                                    "temperature": 0.2,
-                                }
-                            },
-                            "promptTemplate": {
-                                "textPromptTemplate": self._build_system_prompt()
-                            }
-                        }
-                    }
-                }
-            }
-
-            # Session management disabled — each query is stateless
-
-            # 5. Invoke AWS Bedrock
-            response = await asyncio.to_thread(
-                self.bedrock_agent_runtime.retrieve_and_generate,
-                **request_params
-            )
-
-            raw_answer = response["output"]["text"]
-            answer = _strip_xml_answer(raw_answer)
-            logger.info("[RESPONSE] XML strip: raw_len=%d display_len=%d", len(raw_answer), len(answer))
-
-            # 6. Log citation blocks and their references
-            citations = response.get("citations", None)
-            logger.info(
-                "🔍 Citations present: %s, count: %s",
-                bool(citations),
-                len(citations) if citations else "N/A"
-            )
-
-
-            # 7. If citations exist, log every retrievedReference (no fallback)
-            if citations:
-                for i, cit in enumerate(citations):
-                    for j, ref in enumerate(cit.get("retrievedReferences", [])):
-                        uri = self._extract_uri_from_location(ref.get("location", {}))
-                        content_text = ref.get("content", {}).get("text", "")
-                        metadata = ref.get("metadata", {})  # your KB metadata
-
-                        logger.info(
-                            "📑 CITED CHUNK[%d.%d] - uri=%s, content_length=%d, metadata=%s",
-                            i,
-                            j,
-                            uri,
-                            len(content_text),
-                            metadata,
-                        )      
-            
-                 # 8. Extract sources and chunks with DEDUPLICATION BY HIGHEST SCORE
-            sources = []
-            chunks = []
-            uri_to_best = {}  # Track highest score per URI
-
-            if "citations" in response:
-                for idx, citation in enumerate(response["citations"], start=1):
-                    for ref in citation.get("retrievedReferences", []):
-                        uri = self._extract_uri_from_location(ref.get("location", {}))
-                        if not uri:
-                            continue
-                        
-                        score = ref.get("metadata", {}).get("score", 0.0)
-                        content_text = (
-                            ref.get("content", {}).get("text", "")
-                            or ref.get("metadata", {}).get("x-amz-bedrock-kb-description", "")
-                        )
-                        is_metadata = ("/metadata/" in uri and uri.endswith(".json"))
-
-                        if is_metadata or not content_text.strip():
-                            continue
-                        
-                        # DEDUP BY HIGHEST SCORE (not first-seen)
-                        if uri not in uri_to_best or score > uri_to_best[uri]["score"]:
-                            # Extract title from URI
-                            title = uri.split('/')[-1].replace('.txt', '').replace('.pdf', '')
-
-                            uri_to_best[uri] = {
-                                "uri": uri,
-                                "title": title,
-                                "score": score,
-                                "content": content_text,
-                                "article_num": extract_article_number(uri)
-                            }
-
-            # Convert to lists
-            for uri, data in uri_to_best.items():
-                sources.append({
-                    "uri":         data["uri"],
-                    "title":       data["title"],
-                    "article_num": data["article_num"],
-                    "url":         self._presign_uri(data["uri"]),
-                })
-                chunks.append({
-                    "uri": data["uri"],
-                    "article_num": data["article_num"],
-                    "content": data["content"],
-                    "content_length": len(data["content"])
-                })
-
-            # 9. Fallback Retrieval (if Bedrock didn't provide citations)
-            if not sources:
-                logger.info("⚠️ No citations in response, fetching docs manually for UI.")
-                sources, chunks = await asyncio.to_thread(
-                    self._retrieve_sources_and_chunks,
-                    normalized_question,
-                    num_results
-                )
-
-            # 10. Sort by score, add rank, tag primary, limit to top 3
-            if sources:
-                
-                sources = sources[:3]
-                for i, source in enumerate(sources):
-                    source["is_primary"] = (i == 0)
-                    source["rank"] = i + 1  # Add rank field
-
-            if chunks:
-                chunks = chunks[:3]
-
-            # 11. Log to S3 (non-blocking)
-            if settings.ENABLE_QUERY_LOGGING and chunks:
-                asyncio.create_task(
-                    self._log_to_s3(question, answer, session_id, chunks)
-                )
-
-            # 12. Final Payload for Frontend
-            primary_source = next((s for s in sources if s.get("is_primary")), None)
-
-            total_ms = (time.time() - start_total) * 1000
-            logger.info("⏱️ Step DONE: generate_response total latency: %.1f ms", total_ms)
-
-            return {
-                "answer":         answer,
-                "sources":        sources,
-                "primary_source": primary_source,
-                "session_id":     None,
-                "metadata": {
-                    "chunks_logged": len(chunks),
-                }
-            }
-
-        except Exception as e:
-            # Add latency line HERE, before raise
-            total_ms = (time.time() - start_total) * 1000
-            logger.info("⏱️ Step DONE: generate_response total latency (error path): %.1f ms", total_ms)
-
-            logger.error(f"Generate Response Error: {e}", exc_info=True)
-            raise
-
-    # -------------------------
-    # KB sync
-    # -------------------------
-
-    def sync_knowledge_base(self) -> Dict:
+    # -------------------------------------------------------------------------
+    # Bedrock KB sync trigger
+    # -------------------------------------------------------------------------
+    def sync_knowledge_base(self) -> Dict[str, Any]:
         if not settings.DATA_SOURCE_ID:
             raise ValueError("DATA_SOURCE_ID not configured")
 
         response = self.bedrock_agent.start_ingestion_job(
             knowledgeBaseId=settings.KNOWLEDGE_BASE_ID,
-            dataSourceId=settings.DATA_SOURCE_ID
+            dataSourceId=settings.DATA_SOURCE_ID,
         )
 
         job = response["ingestionJob"]
 
         return {
-            "job_id":            job["ingestionJobId"],
-            "status":            job["status"],
+            "job_id": job["ingestionJobId"],
+            "status": job["status"],
             "knowledge_base_id": settings.KNOWLEDGE_BASE_ID,
-            "data_source_id":    settings.DATA_SOURCE_ID
+            "data_source_id": settings.DATA_SOURCE_ID,
         }

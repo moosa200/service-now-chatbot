@@ -59,7 +59,6 @@
             font-size: 15px;
             font-weight: 600;
             color: #f0f0f5;
-            letter-spacing: -0.2px;
         }
 
         .header-subtitle {
@@ -90,7 +89,6 @@
             font-size: 12px;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.2s;
             font-family: inherit;
         }
 
@@ -106,13 +104,7 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
-            scrollbar-width: thin;
-            scrollbar-color: #2a2a35 transparent;
         }
-
-        #messages::-webkit-scrollbar { width: 4px; }
-        #messages::-webkit-scrollbar-track { background: transparent; }
-        #messages::-webkit-scrollbar-thumb { background: #2a2a35; border-radius: 4px; }
 
         .message-row {
             display: flex;
@@ -165,6 +157,7 @@
             color: #d4d4e0;
             border: 1px solid rgba(255,255,255,0.06);
             border-top-left-radius: 4px;
+            overflow-x: auto;
         }
 
         .bubble.user {
@@ -179,30 +172,35 @@
             border: 1px solid rgba(239,68,68,0.15);
         }
 
-        .bubble.bot p { margin: 0 0 8px; }
-        .bubble.bot p:last-child { margin-bottom: 0; }
-        .bubble.bot ul, .bubble.bot ol { padding-left: 18px; margin: 6px 0; }
-        .bubble.bot li { margin: 3px 0; }
-        .bubble.bot strong { color: #f0f0f5; font-weight: 600; }
-        .bubble.bot code {
-            background: rgba(255,255,255,0.08);
-            padding: 1px 6px;
-            border-radius: 4px;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
+        .bubble.bot table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 10px 0;
+            font-size: 13px;
         }
+
+        .bubble.bot th {
+            background: rgba(108,99,255,0.18);
+            color: #c4beff;
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .bubble.bot td {
+            padding: 7px 12px;
+            border: 1px solid rgba(255,255,255,0.05);
+            color: #bbb;
+        }
+
         .bubble.bot pre {
             background: rgba(0,0,0,0.35);
             padding: 12px;
             border-radius: 8px;
             overflow-x: auto;
             margin: 8px 0;
+            white-space: pre-wrap;
         }
-        .bubble.bot pre code { background: none; padding: 0; }
-        .bubble.bot table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 13px; }
-        .bubble.bot th { background: rgba(108,99,255,0.18); color: #c4beff; padding: 8px 12px; text-align: left; font-weight: 600; border: 1px solid rgba(255,255,255,0.07); }
-        .bubble.bot td { padding: 7px 12px; border: 1px solid rgba(255,255,255,0.05); color: #bbb; }
-        .bubble.bot tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
 
         .thinking-bubble {
             display: flex;
@@ -218,6 +216,7 @@
         }
 
         .dots { display: flex; gap: 4px; align-items: center; }
+
         .dots span {
             width: 5px;
             height: 5px;
@@ -225,6 +224,7 @@
             background: #6c63ff;
             animation: dotBounce 1.4s infinite ease-in-out both;
         }
+
         .dots span:nth-child(1) { animation-delay: -0.32s; }
         .dots span:nth-child(2) { animation-delay: -0.16s; }
 
@@ -248,7 +248,11 @@
             margin-bottom: 8px;
         }
 
-        .sources-grid { display: flex; flex-direction: column; gap: 6px; }
+        .sources-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
 
         .source-card {
             display: flex;
@@ -258,12 +262,7 @@
             background: rgba(255,255,255,0.02);
             border: 1px solid rgba(255,255,255,0.05);
             border-radius: 10px;
-            transition: all 0.2s;
-        }
-
-        .source-card:hover {
-            background: rgba(255,255,255,0.04);
-            border-color: rgba(108,99,255,0.25);
+            color: inherit;
         }
 
         .source-card.primary {
@@ -285,12 +284,10 @@
             flex-shrink: 0;
         }
 
-        .source-card.primary .source-rank {
-            background: rgba(108,99,255,0.25);
-            color: #a78bfa;
+        .source-info {
+            flex: 1;
+            min-width: 0;
         }
-
-        .source-info { flex: 1; min-width: 0; }
 
         .source-name {
             font-size: 12px;
@@ -299,12 +296,16 @@
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            display: flex;
-            align-items: center;
-            gap: 6px;
         }
 
-        .source-card.primary .source-name { color: #c4beff; }
+        .source-meta {
+            font-size: 10px;
+            color: #555;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
         .primary-tag {
             font-size: 9px;
@@ -313,29 +314,8 @@
             background: rgba(108,99,255,0.18);
             padding: 2px 6px;
             border-radius: 20px;
-            letter-spacing: 0.4px;
-            white-space: nowrap;
-            flex-shrink: 0;
+            margin-left: 6px;
         }
-
-        .source-path {
-            font-size: 10px;
-            color: #3a3a4a;
-            font-family: 'Courier New', monospace;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            margin-top: 1px;
-        }
-
-        .source-pct {
-            font-size: 11px;
-            font-weight: 600;
-            color: #444;
-            flex-shrink: 0;
-        }
-
-        .source-card.primary .source-pct { color: #a78bfa; }
 
         .input-area {
             padding: 14px 18px 18px;
@@ -352,11 +332,6 @@
             border: 1px solid rgba(255,255,255,0.07);
             border-radius: 14px;
             padding: 10px 10px 10px 16px;
-            transition: border-color 0.2s;
-        }
-
-        .input-row:focus-within {
-            border-color: rgba(108,99,255,0.45);
         }
 
         #question {
@@ -386,16 +361,33 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            transition: all 0.2s;
-        }
-
-        #sendBtn:hover:not(:disabled) {
-            transform: scale(1.06);
-            box-shadow: 0 4px 16px rgba(108,99,255,0.35);
         }
 
         #sendBtn:disabled {
             background: #222230;
+            cursor: not-allowed;
+        }
+
+        #retrieveBtn {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.06);
+            color: #aaa;
+            border: 1px solid rgba(255,255,255,0.08);
+            cursor: pointer;
+            font-size: 12px;
+            font-family: inherit;
+            flex-shrink: 0;
+        }
+
+        #retrieveBtn:hover {
+            background: rgba(255,255,255,0.1);
+            color: #ddd;
+        }
+
+        #retrieveBtn:disabled {
+            opacity: 0.5;
             cursor: not-allowed;
         }
 
@@ -407,8 +399,10 @@
             letter-spacing: 0.2px;
         }
     </style>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
 </head>
+
 <body>
 
 <div id="chatbox">
@@ -420,6 +414,7 @@
                 <div class="header-subtitle">Knowledge Base · RAG-powered</div>
             </div>
         </div>
+
         <div style="display:flex;align-items:center;gap:14px;">
             <div class="status-dot"></div>
             <button class="clear-btn" onclick="clearChat()">New Topic</button>
@@ -431,38 +426,47 @@
     <div class="input-area">
         <div class="input-row">
             <textarea id="question" rows="1" placeholder="Ask about ServiceNow procedures..."></textarea>
+
+            <button id="retrieveBtn" onclick="retrieveOnly()">Retrieve</button>
+
             <button id="sendBtn" onclick="sendQuestion()">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
                     <path d="M14 8L2 2l2.5 6L2 14l12-6z" fill="white"/>
                 </svg>
             </button>
         </div>
-        <div class="input-hint">Enter to send · Shift+Enter for new line</div>
+
+        <div class="input-hint">Enter to send · Shift+Enter for new line · Retrieve = debug chunks</div>
     </div>
 </div>
 
 <script>
-const API_URL = "/api/v1/chat";
+const CHAT_API_URL = "/api/v1/chat";
+const RETRIEVE_API_URL = "/api/v1/retrieve";
 
 function autoResize(el) {
-    el.style.height = 'auto';
-    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 120) + "px";
 }
 
 async function sendQuestion() {
     const input = document.getElementById("question");
-    const btn = document.getElementById("sendBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const retrieveBtn = document.getElementById("retrieveBtn");
+
     const question = input.value.trim();
     if (!question) return;
 
     addUserMessage(question);
-    const thinking = addThinking();
+    const thinking = addThinking("Searching knowledge base");
+
     input.value = "";
-    input.style.height = 'auto';
-    btn.disabled = true;
+    input.style.height = "auto";
+    sendBtn.disabled = true;
+    retrieveBtn.disabled = true;
 
     try {
-        const res = await fetch(API_URL, {
+        const res = await fetch(CHAT_API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -471,52 +475,212 @@ async function sendQuestion() {
             body: JSON.stringify({ question })
         });
 
-        if (!res.ok) throw new Error(`API Error ${res.status}`);
+        if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(`API Error ${res.status}: ${errorText}`);
+        }
 
         const data = await res.json();
+
         thinking.remove();
+
         addBotMessage(data.answer || "", data.sources || []);
-        scrollBottom();
 
     } catch (err) {
         thinking.remove();
         addErrorMessage(err.message);
     } finally {
-        btn.disabled = false;
+        sendBtn.disabled = false;
+        retrieveBtn.disabled = false;
         input.focus();
     }
+}
+
+async function retrieveOnly() {
+    const input = document.getElementById("question");
+    const sendBtn = document.getElementById("sendBtn");
+    const retrieveBtn = document.getElementById("retrieveBtn");
+
+    const question = input.value.trim();
+    if (!question) return;
+
+    addUserMessage("[Retrieve Debug] " + question);
+    const thinking = addThinking("Retrieving chunks only");
+
+    sendBtn.disabled = true;
+    retrieveBtn.disabled = true;
+
+    try {
+        const res = await fetch(RETRIEVE_API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Basic " + btoa("servicenow:ser")
+            },
+            body: JSON.stringify({
+                question: question,
+                num_results: 40
+            })
+        });
+
+        if (!res.ok) {
+            const errorText = await res.text();
+            throw new Error(`API Error ${res.status}: ${errorText}`);
+        }
+
+        const data = await res.json();
+
+        thinking.remove();
+
+        const debugText = buildRetrieveDebugText(data);
+
+        addBotMessage(debugText, data.sources || []);
+
+    } catch (err) {
+        thinking.remove();
+        addErrorMessage(err.message);
+    } finally {
+        sendBtn.disabled = false;
+        retrieveBtn.disabled = false;
+        input.focus();
+    }
+}
+
+function buildRetrieveDebugText(data) {
+    const chunks = data.chunks || [];
+
+    const chunksText = chunks.map(chunk => {
+        return `
+### Chunk ${chunk.rank}
+
+**Score:** ${chunk.score}  
+**Source:** ${chunk.title || "Unknown"}  
+**URI:** ${chunk.uri}
+
+**Metadata:**
+\`\`\`json
+${JSON.stringify(chunk.metadata || {}, null, 2)}
+\`\`\`
+
+**Preview:**
+\`\`\`
+${chunk.preview || ""}
+\`\`\`
+`;
+    }).join("\n\n---\n\n");
+
+    return `
+## Retrieve Debug
+
+**Original query:** ${data.query || ""}
+
+**Normalized query:** ${data.normalized_question || ""}
+
+**Requested results:** ${data.num_results_requested || ""}
+
+**Total chunks retrieved:** ${data.total_chunks || 0}
+
+**Metadata filter:**
+\`\`\`json
+${JSON.stringify(data.metadata_filter || null, null, 2)}
+\`\`\`
+
+---
+
+## Retrieved Chunks
+
+${chunksText || "No chunks retrieved."}
+`;
 }
 
 function addUserMessage(text) {
     const row = document.createElement("div");
     row.className = "message-row user";
+
     row.innerHTML = `
         <div class="avatar user-avatar">You</div>
-        <div class="bubble user">${text.replace(/\n/g, "<br>")}</div>
+        <div class="bubble user">${escapeHtml(text).replace(/\n/g, "<br>")}</div>
     `;
+
     document.getElementById("messages").appendChild(row);
     scrollBottom();
+
     return row;
+}
+
+function addBotMessage(text, sources) {
+    const row = document.createElement("div");
+    row.className = "message-row";
+
+    row.innerHTML = `
+        <div class="avatar bot-avatar">✦</div>
+        <div class="bubble bot">
+            ${marked.parse(text || "")}
+            ${buildSourcesHtml(sources || [])}
+        </div>
+    `;
+
+    document.getElementById("messages").appendChild(row);
+    scrollBottom();
+
+    return row;
+}
+
+function addThinking(message = "Searching knowledge base") {
+    const row = document.createElement("div");
+    row.className = "message-row";
+
+    row.innerHTML = `
+        <div class="avatar bot-avatar">✦</div>
+        <div class="thinking-bubble">
+            <div class="dots"><span></span><span></span><span></span></div>
+            ${message}
+        </div>
+    `;
+
+    document.getElementById("messages").appendChild(row);
+    scrollBottom();
+
+    return row;
+}
+
+function addErrorMessage(msg) {
+    const row = document.createElement("div");
+    row.className = "message-row";
+
+    row.innerHTML = `
+        <div class="avatar bot-avatar">✦</div>
+        <div class="bubble error">Error: ${escapeHtml(msg)}</div>
+    `;
+
+    document.getElementById("messages").appendChild(row);
+    scrollBottom();
 }
 
 function buildSourcesHtml(sources) {
     if (!sources || sources.length === 0) return "";
+
     const cards = sources.map((s, i) => {
         const isPrimary = s.is_primary === true;
-        const name = getFileName(s.uri);
-        const href = s.url ? `href="${s.url}" target="_blank" rel="noopener noreferrer"` : '';
+        const name = getFileName(s.uri || "");
+        const href = s.url ? `href="${s.url}" target="_blank" rel="noopener noreferrer"` : "";
+
         return `
-            <a class="source-card ${isPrimary ? 'primary' : ''}" ${href} style="text-decoration:none;">
+            <a class="source-card ${isPrimary ? "primary" : ""}" ${href} style="text-decoration:none;">
                 <div class="source-rank">${i + 1}</div>
                 <div class="source-info">
                     <div class="source-name">
-                        ${name}
+                        ${escapeHtml(name)}
                         ${isPrimary ? '<span class="primary-tag">Primary</span>' : ''}
+                    </div>
+                    <div class="source-meta">
+                        Score: ${s.score ?? "N/A"} · ${escapeHtml(s.uri || "")}
                     </div>
                 </div>
             </a>
         `;
-    }).join('');
+    }).join("");
+
     return `
         <div class="sources-wrap">
             <div class="sources-label">Sources</div>
@@ -525,90 +689,47 @@ function buildSourcesHtml(sources) {
     `;
 }
 
-function addBotMessageStreaming() {
-    const row = document.createElement("div");
-    row.className = "message-row";
-    row.innerHTML = `
-        <div class="avatar bot-avatar">✦</div>
-        <div class="bubble bot"></div>
-    `;
-    document.getElementById("messages").appendChild(row);
-    scrollBottom();
-    return row;
-}
-
-function addBotMessage(text, sources) {
-    const row = document.createElement("div");
-    row.className = "message-row";
-    row.innerHTML = `
-        <div class="avatar bot-avatar">✦</div>
-        <div class="bubble bot">
-            ${marked.parse(text)}
-            ${buildSourcesHtml(sources)}
-        </div>
-    `;
-    document.getElementById("messages").appendChild(row);
-    scrollBottom();
-    return row;
-}
-
-function addThinking() {
-    const row = document.createElement("div");
-    row.className = "message-row";
-    row.innerHTML = `
-        <div class="avatar bot-avatar">✦</div>
-        <div class="thinking-bubble">
-            <div class="dots"><span></span><span></span><span></span></div>
-            Searching knowledge base
-        </div>
-    `;
-    document.getElementById("messages").appendChild(row);
-    scrollBottom();
-    return row;
-}
-
-function addErrorMessage(msg) {
-    const row = document.createElement("div");
-    row.className = "message-row";
-    row.innerHTML = `
-        <div class="avatar bot-avatar">✦</div>
-        <div class="bubble error">Error: ${msg}</div>
-    `;
-    document.getElementById("messages").appendChild(row);
-    scrollBottom();
-}
-
 function getFileName(uri) {
-    const parts = uri.split('/');
-    return (parts[parts.length - 1] || 'Unknown').replace('.txt', '').replace(/enriched\//g, '');
+    const parts = uri.split("/");
+    return (parts[parts.length - 1] || "Unknown")
+        .replace(".txt", "")
+        .replace(".pdf", "")
+        .replace(/enriched\//g, "");
 }
 
 function scrollBottom() {
-    const m = document.getElementById("messages");
-    m.scrollTop = m.scrollHeight;
+    const messages = document.getElementById("messages");
+    messages.scrollTop = messages.scrollHeight;
 }
 
 function clearChat() {
     if (confirm("Start a new topic? This will reset the conversation.")) {
-        sessionId = null;
-        sessionQueryCount = 0;
-        lastQueryTime = null;
         document.getElementById("messages").innerHTML = "";
         addBotMessage("Starting fresh! What would you like to know?", []);
     }
 }
 
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.innerText = text;
+    return div.innerHTML;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const input = document.getElementById("question");
+
     input.addEventListener("input", () => autoResize(input));
+
     input.addEventListener("keydown", e => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             sendQuestion();
         }
     });
+
     addBotMessage("👋 Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?", []);
 });
 </script>
+
 </body>
 </html>

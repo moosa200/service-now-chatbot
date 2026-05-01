@@ -1,5 +1,5 @@
 from pydantic_settings import BaseSettings
-from typing import List, ClassVar
+from typing import List, Optional
 import json
 
 class Settings(BaseSettings):
@@ -14,7 +14,9 @@ class Settings(BaseSettings):
     # Bedrock Configuration
     KNOWLEDGE_BASE_ID: str = "JRTREWC4MJ"
     DATA_SOURCE_ID: str = "YLY8AI07VG"
+
     BEDROCK_MODEL_ARN: str = "arn:aws:bedrock:us-east-1:021891570137:inference-profile/us.anthropic.claude-sonnet-4-6-20251101-v1:0"
+    BEDROCK_CLASSIFIER_MODEL_ARN: Optional[str] = None
 
     # API Configuration
     API_HOST: str = "0.0.0.0"
@@ -24,12 +26,9 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str = "INFO"
 
-    # ✅ Logging config (constants, not settings fields)
-    # Logging config (env-driven)
     LOG_BUCKET_NAME: str = "service-now-logs"
     LOG_PREFIX: str = "user_query_logs"
     ENABLE_QUERY_LOGGING: bool = True
-
 
     class Config:
         env_file = ".env"
