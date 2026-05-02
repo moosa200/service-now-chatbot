@@ -733,7 +733,7 @@ User question:
 
         return config
 
-    def _build_progressive_retrieval_attempts(
+    def _build_retrieval_attempts(
         self,
         classification: Dict[str, Any],
         normalized_question: str,
@@ -745,7 +745,6 @@ User question:
         strategy = classification.get("retrieval_strategy", "standard")
         product = classification.get("product") or classification.get("product_family")
         section = classification.get("section")
-        source_type = classification.get("source_type")
         kb_domain = classification.get("kb_domain")
         main_category = classification.get("main_category")
 
@@ -755,29 +754,36 @@ User question:
         except (TypeError, ValueError):
             suggested = requested_num_results
 
-        num_results = max(requested_num_results, suggested)
-        num_results = max(MIN_RETRIEVAL_RESULTS, min(num_results, MAX_RETRIEVAL_RESULTS))
+        broad_n = max(requested_num_results, suggested)
+        broad_n = max(MIN_RETRIEVAL_RESULTS, min(broad_n, MAX_RETRIEVAL_RESULTS))
+        # Supplementary filtered attempts are smaller — they add to the no-filter pool,
+        # not replace it.
+        supp_n = max(MIN_RETRIEVAL_RESULTS, min(max(12, suggested // 2), MAX_RETRIEVAL_RESULTS))
 
         attempts: List[RetrievalAttempt] = []
+
+        # No-filter broad always runs first and is the primary candidate source.
+        # Metadata-filtered attempts are supplementary — they contribute additional
+        # candidates that receive a small metadata bonus during scoring but never
+        # replace the broad pool.
+        attempts.append(RetrievalAttempt("no_filter_broad", query, broad_n, None))
 
         if strategy == "portal_lookup":
             attempts.append(
                 RetrievalAttempt(
-                    name="portal_root_filter",
+                    name="portal_filter",
                     query=query,
-                    num_results=10,
+                    num_results=supp_n,
                     metadata_filter=_equals_filter("main_category", "Portal Links"),
                 )
             )
-            attempts.append(RetrievalAttempt("portal_no_filter", query, 10, None))
-            return attempts
 
-        if strategy == "supporting_document_lookup":
+        elif strategy == "supporting_document_lookup":
             attempts.append(
                 RetrievalAttempt(
-                    name="supporting_docs_root_filter",
+                    name="supporting_docs_filter",
                     query=query,
-                    num_results=15,
+                    num_results=supp_n,
                     metadata_filter=_equals_filter("main_category", "Supporting Documents"),
                 )
             )
@@ -785,70 +791,74 @@ User question:
                 RetrievalAttempt(
                     name="supporting_docs_attachments",
                     query=query,
-                    num_results=15,
+                    num_results=supp_n,
                     metadata_filter=_and_filter([
                         _equals_filter("main_category", "Supporting Documents"),
                         _equals_filter("source_type", "attachment"),
                     ]),
                 )
             )
-            attempts.append(RetrievalAttempt("supporting_docs_no_filter", query, 15, None))
-            return attempts
 
-        # Most specific first — kb_domain is the reliable leaf-level field.
-        if kb_domain and kb_domain in ALLOWED_METADATA["kb_domain"]:
-            attempts.append(
-                RetrievalAttempt(
-                    name="kb_domain_filter",
-                    query=query,
-                    num_results=num_results,
-                    metadata_filter=_equals_filter("kb_domain", kb_domain),
+        else:
+            # Add metadata-hint attempts as supplementary contributors, not as gates.
+            if kb_domain and kb_domain in ALLOWED_METADATA["kb_domain"]:
+                attempts.append(
+                    RetrievalAttempt(
+                        name="kb_domain_filter",
+                        query=query,
+                        num_results=supp_n,
+                        metadata_filter=_equals_filter("kb_domain", kb_domain),
+                    )
                 )
-            )
-        elif product in REAL_PRODUCT_FAMILIES:
-            attempts.append(
-                RetrievalAttempt(
-                    name="product_family_filter",
-                    query=query,
-                    num_results=num_results,
-                    metadata_filter=_and_filter([
-                        _equals_filter("main_category", "Process Repository"),
-                        _equals_filter("product", product),
-                    ]),
+            elif product in REAL_PRODUCT_FAMILIES:
+                attempts.append(
+                    RetrievalAttempt(
+                        name="product_family_filter",
+                        query=query,
+                        num_results=supp_n,
+                        metadata_filter=_and_filter([
+                            _equals_filter("main_category", "Process Repository"),
+                            _equals_filter("product", product),
+                        ]),
+                    )
                 )
-            )
-        elif section in ALLOWED_METADATA["section"]:
-            attempts.append(
-                RetrievalAttempt(
-                    name="section_filter",
-                    query=query,
-                    num_results=num_results,
-                    metadata_filter=_and_filter([
-                        _equals_filter("main_category", "Process Repository"),
-                        _equals_filter("section", section),
-                    ]),
+            elif section in ALLOWED_METADATA["section"]:
+                attempts.append(
+                    RetrievalAttempt(
+                        name="section_filter",
+                        query=query,
+                        num_results=supp_n,
+                        metadata_filter=_and_filter([
+                            _equals_filter("main_category", "Process Repository"),
+                            _equals_filter("section", section),
+                        ]),
+                    )
                 )
-            )
 
-        # Broader fallback — category level.
-        attempts.append(
-            RetrievalAttempt(
-                name="category_root_filter",
-                query=query,
-                num_results=num_results,
-                metadata_filter=_equals_filter("main_category", main_category) if main_category else None,
-            )
-        )
+            # Add a category-level filter if main_category is present and no
+            # narrower hint was already added above.
+            if (
+                main_category
+                and not kb_domain
+                and product not in REAL_PRODUCT_FAMILIES
+                and section not in ALLOWED_METADATA["section"]
+            ):
+                attempts.append(
+                    RetrievalAttempt(
+                        name="category_filter",
+                        query=query,
+                        num_results=supp_n,
+                        metadata_filter=_equals_filter("main_category", main_category),
+                    )
+                )
 
-        attempts.append(RetrievalAttempt("no_filter_broad", query, num_results, None))
-
+        # Deduplicate by (query, filter, num_results).
         unique: List[RetrievalAttempt] = []
-        seen = set()
-
+        seen_keys: set = set()
         for attempt in attempts:
             key = (attempt.query, json.dumps(attempt.metadata_filter, sort_keys=True), attempt.num_results)
-            if key not in seen:
-                seen.add(key)
+            if key not in seen_keys:
+                seen_keys.add(key)
                 unique.append(attempt)
 
         return unique
@@ -866,7 +876,7 @@ User question:
         )
         return response.get("retrievalResults", [])
 
-    async def _run_progressive_retrieval(
+    async def _run_all_retrieval_attempts(
         self,
         attempts: List[RetrievalAttempt],
     ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
@@ -878,7 +888,7 @@ User question:
             config = self._build_retrieval_config(attempt.num_results, attempt.metadata_filter)
 
             logger.info(
-                "Retrieval attempt started | name=%s | num_results=%s | filter=%s | query=%s",
+                "Retrieval attempt | name=%s | num_results=%s | filter=%s | query=%s",
                 attempt.name,
                 attempt.num_results,
                 json.dumps(attempt.metadata_filter, ensure_ascii=False),
@@ -899,8 +909,6 @@ User question:
                 "query": attempt.query,
             })
 
-            logger.info("Retrieval attempt completed | name=%s | raw_results=%s", attempt.name, len(raw_results))
-
             new_in_attempt = 0
             for item in raw_results:
                 location = item.get("location", {})
@@ -917,13 +925,13 @@ User question:
 
             attempt_logs[-1]["new_unique"] = new_in_attempt
 
-            if new_in_attempt >= MIN_RETRIEVAL_RESULTS:
-                logger.info(
-                    "Early exit after attempt '%s' | new_unique=%s",
-                    attempt.name,
-                    new_in_attempt,
-                )
-                break
+            logger.info(
+                "Retrieval attempt done | name=%s | raw=%s | new_unique=%s | pool_total=%s",
+                attempt.name,
+                len(raw_results),
+                new_in_attempt,
+                len(all_raw),
+            )
 
         return all_raw, attempt_logs
 
@@ -1028,86 +1036,131 @@ User question:
             or chunk.get("uri", "")
         )
 
-    def _score_articles(
+    def _score_and_rank_documents(
         self,
         chunks: List[Dict[str, Any]],
         classification: Dict[str, Any],
     ) -> List[Tuple[str, float, List[Dict[str, Any]]]]:
         groups: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-
         for chunk in chunks:
             groups[self._article_key(chunk)].append(chunk)
 
         q = (classification.get("retrieval_query") or "").lower()
-        topic_tags = set(classification.get("topic_tags") or [])
+        hint_kb_domain = (classification.get("kb_domain") or "").lower()
+        hint_main_category = (classification.get("main_category") or "").lower()
+
+        # Tokens ≥2 chars so short but meaningful terms ("5g", "gsm", "jbc", "tat")
+        # contribute to lexical matching rather than being silently dropped.
+        query_tokens = [t for t in re.findall(r"[a-z0-9]+", q) if len(t) >= 2]
 
         scored = []
 
-        for article_key, article_chunks in groups.items():
-            frequency = len(article_chunks)
-            best_score = max((c.get("score", 0) or 0) for c in article_chunks)
-            title_text = " ".join((c.get("title") or "") for c in article_chunks).lower()
-            metadata_text = " ".join(json.dumps(c.get("metadata", {}), ensure_ascii=False).lower() for c in article_chunks)
+        for doc_key, doc_chunks in groups.items():
+            # Semantic anchor — best vector score across all chunks for this document.
+            semantic_score = max((c.get("score", 0) or 0) for c in doc_chunks)
 
-            lexical_bonus = 0.0
-            for token in re.findall(r"[a-z0-9]+", q):
-                if len(token) >= 4 and (token in title_text or token in metadata_text):
-                    lexical_bonus += 0.05
+            # Title / file_name lexical match (capped).
+            title_text = " ".join((c.get("title") or "") for c in doc_chunks).lower()
+            title_match = 0.0
+            for token in query_tokens:
+                if token in title_text:
+                    title_match += 0.06
+            title_match = min(title_match, 0.25)
 
-            tag_bonus = 0.0
+            # Content text match — checks actual retrieved chunk text, not just
+            # title or metadata JSON blob (capped at a lower ceiling than title).
+            content_text = " ".join((c.get("content") or "") for c in doc_chunks).lower()
+            content_match = 0.0
+            for token in query_tokens:
+                if token in content_text:
+                    content_match += 0.03
+            content_match = min(content_match, 0.15)
 
-            if "multiproduct" in topic_tags and "multi" in title_text:
-                tag_bonus += 0.4
+            # Small metadata hint bonus — a nudge, never a gate.  A document that
+            # matches the classifier's kb_domain hint gets +0.10; main_category
+            # match gets +0.05.  Total capped at 0.12 so it cannot overwhelm
+            # a stronger semantic score from a different domain.
+            doc_kb_domain = ""
+            doc_main_category = ""
+            for c in doc_chunks:
+                meta = c.get("metadata") or {}
+                if not doc_kb_domain:
+                    doc_kb_domain = (meta.get("kb_domain") or "").lower()
+                if not doc_main_category:
+                    doc_main_category = (meta.get("main_category") or "").lower()
 
-            if "servicenow" in topic_tags and (
-                "servicenow" in title_text
-                or "service now" in title_text
-                or "lead management" in metadata_text
-            ):
-                tag_bonus += 0.25
+            metadata_bonus = 0.0
+            if hint_kb_domain and doc_kb_domain == hint_kb_domain:
+                metadata_bonus += 0.10
+            elif hint_main_category and doc_main_category == hint_main_category:
+                metadata_bonus += 0.05
+            metadata_bonus = min(metadata_bonus, 0.12)
 
-            if "packages" in topic_tags and any(t in title_text for t in ["package", "bundle", "bolton", "plan"]):
-                tag_bonus += 0.25
+            # Chunk-count bonus — capped so a document with many chunks (common when
+            # the no-filter attempt returns broadly) cannot overwhelm a sparser but
+            # more semantically precise document.
+            chunk_count_bonus = min(0.10, (len(doc_chunks) - 1) * 0.025)
 
-            if "tat" in topic_tags and any(t in metadata_text or t in title_text for t in ["tat", "timeline", "sla", "turnaround"]):
-                tag_bonus += 0.2
+            final_score = (
+                semantic_score * 0.70
+                + title_match
+                + content_match
+                + metadata_bonus
+                + chunk_count_bonus
+            )
 
-            score = (frequency * 0.35) + best_score + lexical_bonus + tag_bonus
-            scored.append((article_key, score, article_chunks))
+            scored.append((doc_key, final_score, doc_chunks))
 
         scored.sort(key=lambda x: x[1], reverse=True)
+
+        # Log top 5 document scores with component breakdown for debuggability.
+        for rank, (doc_key, doc_score, doc_chunks) in enumerate(scored[:5], 1):
+            top_chunk_score = max((c.get("score", 0) or 0) for c in doc_chunks)
+            meta = (doc_chunks[0].get("metadata") or {}) if doc_chunks else {}
+            logger.info(
+                "Doc rank #%d | doc=%s | final=%.4f | semantic=%.4f | chunks=%d | kb_domain=%s",
+                rank,
+                doc_key,
+                doc_score,
+                top_chunk_score,
+                len(doc_chunks),
+                (meta.get("kb_domain") or ""),
+            )
+
         return scored
 
     def _route_by_retrieval_signal(
         self,
-        chunks: List[Dict[str, Any]],
+        scored_docs: List[Tuple[str, float, List[Dict[str, Any]]]],
         classification: Dict[str, Any],
     ) -> Tuple[str, bool, str]:
         """
-        Important rule:
-        comprehensive intent is NEVER downgraded to focused.
+        Routes based on the score gap between the top-ranked and second-ranked
+        document from _score_and_rank_documents().
 
-        If chunks are spread, we treat it as comprehensive multi-document,
-        not as a focused answer.
+        A large gap (≥0.30) means one document dominates → single_document expansion.
+        A small gap means several documents are comparably relevant → multi_document.
+
+        LLM-classified scope and rule-router-protected strategies always override
+        the inferred strategy.
         """
         llm_scope = classification.get("answer_scope", "focused")
         strategy = classification.get("retrieval_strategy", "standard")
         llm_expansion = bool(classification.get("requires_document_expansion", False))
 
-        if not chunks:
+        if not scored_docs:
             return llm_scope, llm_expansion, strategy
 
-        article_counter = Counter(self._article_key(c) for c in chunks)
-        total = len(chunks)
-        top_article, top_count = article_counter.most_common(1)[0]
-        concentration = top_count / total if total else 0
+        top_doc_key = scored_docs[0][0]
+        top_doc_score = scored_docs[0][1]
+        score_gap = top_doc_score - scored_docs[1][1] if len(scored_docs) >= 2 else 1.0
 
         logger.info(
-            "Corpus signal | total_chunks=%s | unique_articles=%s | top_article=%s | concentration=%.2f | llm_scope=%s | strategy=%s",
-            total,
-            len(article_counter),
-            top_article,
-            concentration,
+            "Routing signal | unique_docs=%s | top_doc=%s | top_score=%.4f | score_gap=%.4f | llm_scope=%s | strategy=%s",
+            len(scored_docs),
+            top_doc_key,
+            top_doc_score,
+            score_gap,
             llm_scope,
             strategy,
         )
@@ -1124,11 +1177,16 @@ User question:
             if strategy == "single_document":
                 return "comprehensive", True, "single_document"
 
-            inferred_strategy = "single_document" if concentration >= 0.5 else "multi_document"
+            inferred_strategy = "single_document" if score_gap >= 0.30 else "multi_document"
+            logger.info(
+                "Strategy inferred from score gap | score_gap=%.4f | inferred=%s",
+                score_gap,
+                inferred_strategy,
+            )
             return "comprehensive", True, inferred_strategy
 
         if llm_scope == "focused":
-            if concentration >= 0.70:
+            if score_gap >= 0.30:
                 return "comprehensive", True, "single_document"
             return "focused", False, strategy
 
@@ -1247,16 +1305,18 @@ User question:
         self,
         chunks: List[Dict[str, Any]],
         classification: Dict[str, Any],
+        scored_docs: Optional[List[Tuple[str, float, List[Dict[str, Any]]]]] = None,
     ) -> List[Dict[str, Any]]:
-        scored_articles = self._score_articles(chunks, classification)
+        if scored_docs is None:
+            scored_docs = self._score_and_rank_documents(chunks, classification)
 
-        if not scored_articles:
+        if not scored_docs:
             return chunks
 
-        best_article, best_score, best_chunks = scored_articles[0]
+        best_article, best_score, best_chunks = scored_docs[0]
 
         logger.info(
-            "Best article selected | article=%s | score=%.4f | chunks=%s",
+            "Best document selected for expansion | doc=%s | score=%.4f | chunks=%s",
             best_article,
             best_score,
             len(best_chunks),
@@ -1276,8 +1336,9 @@ User question:
         self,
         chunks: List[Dict[str, Any]],
         classification: Dict[str, Any],
+        scored_docs: Optional[List[Tuple[str, float, List[Dict[str, Any]]]]] = None,
     ) -> Tuple[List[Dict[str, Any]], bool, Optional[str]]:
-        selected_chunks = self._select_best_single_article_chunks(chunks, classification)
+        selected_chunks = self._select_best_single_article_chunks(chunks, classification, scored_docs)
 
         if not selected_chunks:
             return chunks, False, "no_selected_chunks"
@@ -1286,25 +1347,38 @@ User question:
             full_doc_chunks = await self._load_full_document_from_s3(selected)
 
             if full_doc_chunks:
+                doc_key = self._article_key(selected)
+                logger.info(
+                    "Single-doc expansion | doc=%s | status=loaded | pages=%d | chars=%d",
+                    doc_key,
+                    len(full_doc_chunks),
+                    sum(c.get("content_length", 0) for c in full_doc_chunks),
+                )
                 return full_doc_chunks, True, None
 
+        logger.info(
+            "Single-doc expansion | status=not_loaded | fallback=selected_chunks | chunks=%d",
+            len(selected_chunks),
+        )
         return selected_chunks, False, "full_document_json_not_found_or_not_loadable"
 
     async def _expand_multi_documents(
         self,
         chunks: List[Dict[str, Any]],
         classification: Dict[str, Any],
+        scored_docs: Optional[List[Tuple[str, float, List[Dict[str, Any]]]]] = None,
     ) -> Tuple[List[Dict[str, Any]], bool, Optional[str]]:
-        scored_articles = self._score_articles(chunks, classification)
+        if scored_docs is None:
+            scored_docs = self._score_and_rank_documents(chunks, classification)
 
-        if not scored_articles:
+        if not scored_docs:
             return chunks, False, "no_scored_articles"
 
         expanded_chunks: List[Dict[str, Any]] = []
         loaded_any = False
         total_chars = 0
 
-        for article_key, score, article_chunks in scored_articles[:MAX_MULTI_DOCS_TO_EXPAND]:
+        for article_key, score, article_chunks in scored_docs[:MAX_MULTI_DOCS_TO_EXPAND]:
             article_chunks.sort(
                 key=lambda c: (
                     1 if (c.get("metadata", {}) or {}).get("attachment_file_hash") else 0,
@@ -1319,24 +1393,39 @@ User question:
                 full_doc_chunks = await self._load_full_document_from_s3(representative)
 
                 if full_doc_chunks:
+                    chars_before = total_chars
                     for c in full_doc_chunks:
                         if total_chars + c.get("content_length", 0) > MAX_FULL_DOC_CHARS:
                             break
-
                         expanded_chunks.append(c)
                         total_chars += c.get("content_length", 0)
 
+                    logger.info(
+                        "Multi-doc expansion | doc=%s | score=%.4f | status=loaded | chars_added=%d | total_chars=%d",
+                        article_key,
+                        score,
+                        total_chars - chars_before,
+                        total_chars,
+                    )
                     loaded_for_article = True
                     loaded_any = True
                     break
 
             if not loaded_for_article:
+                chars_before = total_chars
                 for c in article_chunks:
                     if total_chars + c.get("content_length", 0) > MAX_FULL_DOC_CHARS:
                         break
-
                     expanded_chunks.append(c)
                     total_chars += c.get("content_length", 0)
+
+                logger.info(
+                    "Multi-doc expansion | doc=%s | score=%.4f | status=chunks_only | chars_added=%d | total_chars=%d",
+                    article_key,
+                    score,
+                    total_chars - chars_before,
+                    total_chars,
+                )
 
             if total_chars >= MAX_FULL_DOC_CHARS:
                 break
@@ -1363,25 +1452,40 @@ User question:
         normalized_question = normalize_query(question)
         classification = await self.classify_query_metadata(question)
 
-        attempts = self._build_progressive_retrieval_attempts(
+        attempts = self._build_retrieval_attempts(
             classification=classification,
             normalized_question=normalized_question,
             requested_num_results=num_results,
         )
 
-        raw_results, attempt_logs = await self._run_progressive_retrieval(attempts)
+        raw_results, attempt_logs = await self._run_all_retrieval_attempts(attempts)
         chunks, parse_stats = self._parse_retrieval_results(raw_results)
 
-        answer_scope, requires_expansion, retrieval_strategy = self._route_by_retrieval_signal(chunks, classification)
+        logger.info(
+            "Merged retrieval pool | total_chunks=%s | unique_docs=%s",
+            len(chunks),
+            len({self._article_key(c) for c in chunks}),
+        )
+
+        scored_docs = self._score_and_rank_documents(chunks, classification)
+
+        answer_scope, requires_expansion, retrieval_strategy = self._route_by_retrieval_signal(scored_docs, classification)
+
+        logger.info(
+            "Routing result | answer_scope=%s | requires_expansion=%s | strategy=%s",
+            answer_scope,
+            requires_expansion,
+            retrieval_strategy,
+        )
 
         full_document_loaded = False
         full_document_fallback_reason = None
 
         if requires_expansion and chunks:
             if retrieval_strategy == "multi_document":
-                chunks, full_document_loaded, full_document_fallback_reason = await self._expand_multi_documents(chunks, classification)
+                chunks, full_document_loaded, full_document_fallback_reason = await self._expand_multi_documents(chunks, classification, scored_docs)
             else:
-                chunks, full_document_loaded, full_document_fallback_reason = await self._expand_single_document(chunks, classification)
+                chunks, full_document_loaded, full_document_fallback_reason = await self._expand_single_document(chunks, classification, scored_docs)
 
         sources = [
             {
