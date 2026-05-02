@@ -1,0 +1,198 @@
+article_number,sys_id,short_description,issue_type,detail
+TKT-181,rollout-1775544176469,Introducing M2M International Roaming Bundles,EMPTY_ARTICLE,No text and no attachments
+TKT-164,rollout-1775540982333,IoT - Push to Talk (Device Launch),EMPTY_ARTICLE,No text and no attachments
+TKT-152,rollout-1775526376209,Garaj - Webkaari,EMPTY_ARTICLE,No text and no attachments
+TKT-151,rollout-1775526274417,Garaj Connectivity Cloud (Pricing),EMPTY_ARTICLE,No text and no attachments
+TKT-150,rollout-1775526181037,Garaj - PaMaaS,EMPTY_ARTICLE,No text and no attachments
+TKT-123,rollout-1775521397380,DNB,EMPTY_ARTICLE,No text and no attachments
+TKT-122,rollout-1775521360778,BET Portal,EMPTY_ARTICLE,No text and no attachments
+TKT-121,rollout-1775521324111,CVM /Neuclus,EMPTY_ARTICLE,No text and no attachments
+TKT-120,rollout-1775521289317,ALD,EMPTY_ARTICLE,No text and no attachments
+TKT-119,rollout-1775521240999,GET CER/CMET,EMPTY_ARTICLE,No text and no attachments
+TKT-118,rollout-1775521205360,IBFT,EMPTY_ARTICLE,No text and no attachments
+TKT-117,rollout-1775521163237,Company Health Check Portal,EMPTY_ARTICLE,No text and no attachments
+TKT-116,rollout-1775521089503,Bulk Invoices,EMPTY_ARTICLE,No text and no attachments
+TKT-115,rollout-1775521049686,JBC Search,EMPTY_ARTICLE,No text and no attachments
+TKT-114,rollout-1775521010676,Efront,EMPTY_ARTICLE,No text and no attachments
+TKT-113,rollout-1775520975099,Invoice Breakup,EMPTY_ARTICLE,No text and no attachments
+TKT-112,rollout-1775520936118,Invoice Breakup- B2B,EMPTY_ARTICLE,No text and no attachments
+TKT-111,rollout-1775520889966,Jazz -KMS Consumer,EMPTY_ARTICLE,No text and no attachments
+TKT-110,rollout-1775520829323,CMET,EMPTY_ARTICLE,No text and no attachments
+TKT-109,rollout-1775520780344,SPOC Search,EMPTY_ARTICLE,No text and no attachments
+TKT-108,rollout-1775520732860,JBC/RM & RH Details,EMPTY_ARTICLE,No text and no attachments
+TKT-107,rollout-1775520674593,Company Health Check Portal,EMPTY_ARTICLE,No text and no attachments
+TKT-326,rollout-1776853819146,ES Contract Management Policy version 0.6,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-325,rollout-1776853763779,Collection Policy,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-324,rollout-1776853672459,Discount & Deviation Policy,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-322,rollout-1776750760394,JBC Onboarding & Offboarding ,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-313,rollout-1776424254895,Sales Activation & Addition - B2B Reverification Letter Template,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-312,rollout-1776424191378,Sales Activation & Addition - Annex IV Change of SPOC 1,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-311,rollout-1776424158202,Sales Activation & Addition - Annex i,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-310,rollout-1776424085762,Master Agreements & Order Forms - Order form e Sell 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-309,rollout-1776424035936,Master Agreements & Order Forms - Order Form Field Forms 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-308,rollout-1776423992578,Master Agreements & Order Forms - Pool Data order form template for jazz business enterprise ag,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-307,rollout-1776423958701,Master Agreements & Order Forms - Updated MSA 04.11.2024 Without LPF and SC amounts 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-306,rollout-1776423921589,Master Agreements & Order Forms - Order Form M2M IOT Solution and Devices 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-305,rollout-1776423879327,Master Agreements & Order Forms - Order Form M2M Connectivity 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-304,rollout-1776423837059,Master Agreements & Order Forms - Device Bundle Offer order form template for jazz business agr,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-303,rollout-1776423786103,Master Agreements & Order Forms - Order Form M2M Devices 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-302,rollout-1776423745905,Master Agreements & Order Forms - Quantica API Integration SOF Final Draft 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-301,rollout-1776423694824,Master Agreements & Order Forms - SLA Terms Conditions 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-300,rollout-1776423645773,Master Agreements & Order Forms - Order form Field Force Management 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-299,rollout-1776423600506,Master Agreements & Order Forms - Contract Extension Agreement v2 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-298,rollout-1776423565841,Master Agreements & Order Forms - CMT order form template for jazz business enterprise agreemen,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-297,rollout-1776423522090,Master Agreements & Order Forms - Order Forms Samsung Knox 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-296,rollout-1776423483698,Sales Activation & Addition - One SAF Form 1,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-295,rollout-1776423432853,Sales Activation & Addition - One SAF 3,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-294,rollout-1776423393912,Sales Activation & Addition - Userlist Template Annexure V,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-293,rollout-1776423358816,Master Agreements & Order Forms - Data & Device order form template for jazz business agreement,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-292,rollout-1776423318985,Master Agreements & Order Forms - Order form Microsoft 365 OLD,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-291,rollout-1776423288777,Master Agreements & Order Forms - Order form PABX 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-290,rollout-1776423258396,Sales Activation & Addition - Change of Username Request Template 4 1,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-289,rollout-1776423189243,List of White Labelled Short Codes,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-288,rollout-1776422949120,Master Agreements & Order Forms - SOF Fixed Business 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-287,rollout-1776422909370,Sales Activation & Addition - One SAF 2,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-190,rollout-1775553000584,IoT - Smart AgriSense Solution,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-167,rollout-1775541893971,Fixed and GSM withholding tax posting process,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-154,rollout-1775526565961,IoT - Water Quality Monitoring,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-149,rollout-1775526020214,GSM SME - Introducing Smart Karobar Plans for SME Business,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-148,rollout-1775525832949,IoT & M2M - Rainfall Intensity Monitoring,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-147,rollout-1775525742554,IoT & M2M - Urban Flood Monitoring Solution,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-145,rollout-1775525483853,Garaj - SalesSync,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-144,rollout-1775525358110,Garaj - Connectivity Cloud,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-140,rollout-1775524535411,DBSS Manuals,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-139,rollout-1775524409055,3G & 4G Coverage,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-091,rollout-1775477711751,GSM Promo 2025,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-076,rollout-1775467360214,GSM Boltons & Bundles,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-073,rollout-1775462195468,GSM Boltons & Bundles - Pro Packages Demo,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-071,rollout-1775461792721,GSM VAS & Info Services,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-057,rollout-1775203298988,Mobile Communications - WhatsApp for Business Line,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-050,rollout-1775200288020,NTC - New Sale,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-040,rollout-1775195835006,Enterprise Catalogue Blocking,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-031,rollout-1774958037385,Corporate RBT,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-030,rollout-1774957508042,Billing Adjustment - Service Requests,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-012,rollout-1774579853010,Reversal Charges at Special Number Process,TEXT_EMPTY_ATTACHMENT_ONLY,Text is empty; content only in attachments
+TKT-327,rollout-1776880214489,GSM Boltons/Bundles/Package plans,HTML_HEAVY,HTML ratio: 46.88%
+TKT-321,rollout-1776687579334,Handsets Updated Prices - April 2026,HTML_HEAVY,HTML ratio: 15.47%
+TKT-315,rollout-1776424849462,New Daily Data Suspension for M2M Numbers Exceeding Data Limit,HTML_HEAVY,HTML ratio: 24.01%
+TKT-314,rollout-1776424747696,Auto-Monitoring and Dunning Update,HTML_HEAVY,HTML ratio: 22.96%
+TKT-286,rollout-1776421784340,Launch of Cloud Onboarding on ServiceNow,HTML_HEAVY,HTML ratio: 23.89%
+TKT-285,rollout-1776421616234,Update | New Credit Policy for Enterprise Solutions,HTML_HEAVY,HTML ratio: 13.02%
+TKT-283,rollout-1776421029727,Launch of Jazz Enterprise Knowledge Management Repository,HTML_HEAVY,HTML ratio: 19.47%
+TKT-279,rollout-1776420756631,Escalation Matrix for Tickets (Information/Service Request/Complaint),HTML_HEAVY,HTML ratio: 19.81%
+TKT-278,rollout-1776420669092, SFA Upgrade - Live Deployment,HTML_HEAVY,HTML ratio: 24.54%
+TKT-277,rollout-1776420565543,Change of SPOC Updation - Refresher 5th May 2025,HTML_HEAVY,HTML ratio: 21.89%
+TKT-275,rollout-1776413809003,Introduction of Third-Party Collection Agencies – Cedar Financial & Alams Recovery Services Limited,HTML_HEAVY,HTML ratio: 17.80%
+TKT-274,rollout-1776413752032,M2M connectivity & IoT solutions base plan refresher,HTML_HEAVY,HTML ratio: 18.32%
+TKT-273,rollout-1776413680384,"Promo Campaign: ""Smart Rewards for Smart Performers""",HTML_HEAVY,HTML ratio: 17.16%
+TKT-272,rollout-1776413605833,2G/3G Global Sunset and Impact on Roaming Services,HTML_HEAVY,HTML ratio: 18.67%
+TKT-271,rollout-1776413522726,Launch of Jazz 5G Services,HTML_HEAVY,HTML ratio: 21.02%
+TKT-194,rollout-1775626679597,DISCOUNT PROCESS FOR SISTER CONCERN ENTITIES,HTML_HEAVY,HTML ratio: 14.94%
+TKT-192,rollout-1775625371014,Quantica All In Marketing,HTML_HEAVY,HTML ratio: 18.37%
+TKT-191,rollout-1775625150739,CPaaS Onboarding,HTML_HEAVY,HTML ratio: 24.51%
+TKT-189,rollout-1775552698967,Enterprise Mobility - Jazz Biz Interact,HTML_HEAVY,HTML ratio: 11.05%
+TKT-186,rollout-1775548488448,Garaj - Garaj Drive,HTML_HEAVY,HTML ratio: 21.26%
+TKT-185,rollout-1775547717093,Manual Invoice Policy,HTML_HEAVY,HTML ratio: 17.85%
+TKT-184,rollout-1775544638001,Special Numbers SOP,HTML_HEAVY,HTML ratio: 15.58%
+TKT-183,rollout-1775544517112,Multi Products Workflow on Service Now,HTML_HEAVY,HTML ratio: 14.42%
+TKT-179,rollout-1775543982609,"Payment Posting, Adjustment & Reversal Policy",HTML_HEAVY,HTML ratio: 15.66%
+TKT-178,rollout-1775543830091,Dispute Management,HTML_HEAVY,HTML ratio: 16.07%
+TKT-177,rollout-1775543721162,New Cloud Product Catalog,HTML_HEAVY,HTML ratio: 11.58%
+TKT-176,rollout-1775543410148,Change Request Process Update,HTML_HEAVY,HTML ratio: 17.59%
+TKT-174,rollout-1775542893284,Launch of Quantica Analytics Consulting Onboarding on ServiceNow,HTML_HEAVY,HTML ratio: 12.72%
+TKT-173,rollout-1775542806532,Garaj SI Workflow over Service Now,HTML_HEAVY,HTML ratio: 13.94%
+TKT-172,rollout-1775542586881,Fixed Data Customer Acknowledgement Process,HTML_HEAVY,HTML ratio: 17.54%
+TKT-171,rollout-1775542517938,Business Line Process,HTML_HEAVY,HTML ratio: 20.81%
+TKT-170,rollout-1775542146009,IMSI Management Process,HTML_HEAVY,HTML ratio: 20.40%
+TKT-169,rollout-1775542063797,Guidelines for Restoration of Blocked Numbers on Payment Commitment,HTML_HEAVY,HTML ratio: 16.99%
+TKT-168,rollout-1775541982750,Voluntary Number Suspension & Restoration Policy,HTML_HEAVY,HTML ratio: 17.31%
+TKT-166,rollout-1775541817444,B2G Cloud Onboarding Now Live on ServiceNow,HTML_HEAVY,HTML ratio: 16.01%
+TKT-165,rollout-1775541107112,GSM - Deposit/Waiver Sale - Activation Process,HTML_HEAVY,HTML ratio: 20.35%
+TKT-163,rollout-1775540834573,IDD Service Authorization,HTML_HEAVY,HTML ratio: 22.33%
+TKT-162,rollout-1775540679788,Garaj - Garaj Contact Center & Helpdesk Solutions (Enhancement & Price Revision),HTML_HEAVY,HTML ratio: 18.32%
+TKT-161,rollout-1775540549227,FTTH Panel Service - Demo Process,HTML_HEAVY,HTML ratio: 22.92%
+TKT-160,rollout-1775527267261,Fixed Communications - MMR,HTML_HEAVY,HTML ratio: 15.05%
+TKT-158,rollout-1775526994275,GSM - Privacy Defender,HTML_HEAVY,HTML ratio: 18.53%
+TKT-157,rollout-1775526799268,GSM - New Elite Base Plans (Update),HTML_HEAVY,HTML ratio: 14.56%
+TKT-156,rollout-1775526714093,GSM - Data + MIFI Promo,HTML_HEAVY,HTML ratio: 15.84%
+TKT-155,rollout-1775526636097,GSM - New Elite Base Plans,HTML_HEAVY,HTML ratio: 19.01%
+TKT-153,rollout-1775526483218,GSM - Managed Prepaid,HTML_HEAVY,HTML ratio: 20.73%
+TKT-146,rollout-1775525630753,GSM - Bulk Resource Allocation Platform (BRAP),HTML_HEAVY,HTML ratio: 17.68%
+TKT-143,rollout-1775525177040,Fixed Deposit & Refund,HTML_HEAVY,HTML ratio: 21.31%
+TKT-142,rollout-1775524914729,Quantica - Smart Host (Hospitality Management Services),HTML_HEAVY,HTML ratio: 12.96%
+TKT-138,rollout-1775524269056,PAY G Blocker,HTML_HEAVY,HTML ratio: 17.43%
+TKT-136,rollout-1775523954281,IoT Service Activation,HTML_HEAVY,HTML ratio: 22.80%
+TKT-135,rollout-1775523624320,FTTH - BRAS As a Service,HTML_HEAVY,HTML ratio: 22.19%
+TKT-134,rollout-1775523480275,Garaj - SSP Onboarding,HTML_HEAVY,HTML ratio: 24.08%
+TKT-133,rollout-1775523352224,IoT & M2M - eCare,HTML_HEAVY,HTML ratio: 23.27%
+TKT-132,rollout-1775523255950,Quantica - Awaaz (Voice Promotion),HTML_HEAVY,HTML ratio: 29.31%
+TKT-128,rollout-1775522510701,International Roaming,HTML_HEAVY,HTML ratio: 21.49%
+TKT-127,rollout-1775522357388,A2P Messaging Policy,HTML_HEAVY,HTML ratio: 17.85%
+TKT-126,rollout-1775522218157,Fixed Customer Onboarding,HTML_HEAVY,HTML ratio: 25.48%
+TKT-125,rollout-1775521936034,Fixed Business Contract Management Policy,HTML_HEAVY,HTML ratio: 33.99%
+TKT-124,rollout-1775521739485,Test Numbers Issuance,HTML_HEAVY,HTML ratio: 19.04%
+TKT-093,rollout-1775478020352,Change of Bill Day,HTML_HEAVY,HTML ratio: 30.00%
+TKT-088,rollout-1775476714215,Enterprise Mobility - Field Forms Solution,HTML_HEAVY,HTML ratio: 18.10%
+TKT-087,rollout-1775475660632,Fixed Communications - Contact Center Solutions (SIP Based Omni Channel),HTML_HEAVY,HTML ratio: 18.09%
+TKT-086,rollout-1775475122688,Fixed Communications - Enterprise Surveillance Solution,HTML_HEAVY,HTML ratio: 20.21%
+TKT-085,rollout-1775469060728,Fixed Communications - Jazz Smart SIP PBX,HTML_HEAVY,HTML ratio: 17.36%
+TKT-084,rollout-1775468811791,Garaj - Business Line Value Base Price Revision,HTML_HEAVY,HTML ratio: 16.21%
+TKT-080,rollout-1775467819438,GSM - Base Plans Monetization,HTML_HEAVY,HTML ratio: 16.95%
+TKT-079,rollout-1775467681822,GSM - Implementation of Service Charges,HTML_HEAVY,HTML ratio: 17.73%
+TKT-078,rollout-1775467530161,GSM - Jazz Biz Menu,HTML_HEAVY,HTML ratio: 24.83%
+TKT-077,rollout-1775467457043,GSM - Jazz Smart SIP PBX,HTML_HEAVY,HTML ratio: 17.16%
+TKT-075,rollout-1775467204631,GSM Boltons & Bundles - Data,HTML_HEAVY,HTML ratio: 18.56%
+TKT-074,rollout-1775462344432,GSM Boltons & Bundles - IDD,HTML_HEAVY,HTML ratio: 20.03%
+TKT-070,rollout-1775461618090,GSM VAS & Info Services - Handsets for B2B Customers,HTML_HEAVY,HTML ratio: 10.11%
+TKT-063,rollout-1775206022477,IoT & M2M - Tracker Service,HTML_HEAVY,HTML ratio: 15.18%
+TKT-061,rollout-1775205694742,Mobile Communications - Biz Prepaid,HTML_HEAVY,HTML ratio: 15.56%
+TKT-058,rollout-1775203722461,Mobile Communications - Pool Data,HTML_HEAVY,HTML ratio: 14.19%
+TKT-054,rollout-1775202233491,Enterprise Mobility - Campaign Management Tool,HTML_HEAVY,HTML ratio: 22.39%
+TKT-053,rollout-1775201226048,SOP for Contact Center and Helpdesk - Activation and Billing,HTML_HEAVY,HTML ratio: 12.72%
+TKT-052,rollout-1775200688148,Repeater SIMs Issuance,HTML_HEAVY,HTML ratio: 10.04%
+TKT-051,rollout-1775200473983,Partnership Management,HTML_HEAVY,HTML ratio: 18.48%
+TKT-049,rollout-1775200138138,M2M Service Activation,HTML_HEAVY,HTML ratio: 12.15%
+TKT-048,rollout-1775199943479,LPF,HTML_HEAVY,HTML ratio: 11.99%
+TKT-047,rollout-1775199797750,JB Sales Creation in SFA,HTML_HEAVY,HTML ratio: 16.07%
+TKT-045,rollout-1775198704238,Implementation of Late Fee,HTML_HEAVY,HTML ratio: 15.96%
+TKT-044,rollout-1775196891733,B2B/I2B Movement Process & Hierarchy Rectification,HTML_HEAVY,HTML ratio: 16.54%
+TKT-043,rollout-1775196733433,Garaj SSP,HTML_HEAVY,HTML ratio: 24.25%
+TKT-042,rollout-1775196485720,Fixed Revamp,HTML_HEAVY,HTML ratio: 10.83%
+TKT-041,rollout-1775196132622,Fixed Lines,HTML_HEAVY,HTML ratio: 13.83%
+TKT-038,rollout-1775195258369,Customer Escalation Matrix,HTML_HEAVY,HTML ratio: 14.41%
+TKT-037,rollout-1775194946179,Credit Limit Rationalization,HTML_HEAVY,HTML ratio: 13.57%
+TKT-035,rollout-1774959270870,B2B Sales Settlement,HTML_HEAVY,HTML ratio: 16.82%
+TKT-034,rollout-1774958542125,Telco AdTech,HTML_HEAVY,HTML ratio: 11.50%
+TKT-033,rollout-1774958374529,CMS Bolton & Bundle Activation & Modification,HTML_HEAVY,HTML ratio: 24.69%
+TKT-032,rollout-1774958234576,CMT - Bulk SMS Campaign,HTML_HEAVY,HTML ratio: 16.23%
+TKT-016,rollout-1774580348971,A2P Complaint Handling & Escalation Matrix,HTML_HEAVY,HTML ratio: 15.89%
+TKT-015,rollout-1774580265934,B2G Cloud SI Workflow Now Live on ServiceNow,HTML_HEAVY,HTML ratio: 17.20%
+TKT-014,rollout-1774580154657,IoT & M2M - Demo Process,HTML_HEAVY,HTML ratio: 14.74%
+TKT-013,rollout-1774580011251,Network Complaint Handling & Dedicated Solutions,HTML_HEAVY,HTML ratio: 13.77%
+TKT-011,rollout-1774579765237,S26 Promo – Free 1TB Bundle Activation Process,HTML_HEAVY,HTML ratio: 13.53%
+TKT-009,rollout-1774579500200,SME- Onboarding Process,HTML_HEAVY,HTML ratio: 11.74%
+TKT-008,rollout-1774579383302,Blocking on International Roaming,HTML_HEAVY,HTML ratio: 15.51%
+TKT-007,rollout-1774579272412,Bill Payments through IBFT,HTML_HEAVY,HTML ratio: 13.48%
+TKT-006,rollout-1774579146251,Total Debt Monitoring for Pakistan Air Force,HTML_HEAVY,HTML ratio: 12.74%
+TKT-005,rollout-1774579055635,B2B Sales in Non NTN Organizations,HTML_HEAVY,HTML ratio: 16.25%
+TKT-004,rollout-1774578901127,Service Now Lead Management ,HTML_HEAVY,HTML ratio: 13.79%
+TKT-158,rollout-1775526994275,GSM - Privacy Defender,VIDEO_ATTACHMENT,Using Firewall in Privacy Defender (video-converter.com).mov (video/quicktime)
+TKT-158,rollout-1775526994275,GSM - Privacy Defender,VIDEO_ATTACHMENT,Using Web Guard (browser protection) in Privacy Defender (video-converter.com).mov (video/quicktime)
+TKT-158,rollout-1775526994275,GSM - Privacy Defender,VIDEO_ATTACHMENT,Using surveillance Protection in Privacy Defender (video-converter.com).mov (video/quicktime)
+TKT-158,rollout-1775526994275,GSM - Privacy Defender,VIDEO_ATTACHMENT,Using Malware Protection in Privacy Defender (video-converter.com).mov (video/quicktime)
+TKT-094,rollout-1775478269950,Garaj - Sales Enablement Toolkit,VIDEO_ATTACHMENT,8. Cloud Computing.mp4 (video/mp4)
+TKT-094,rollout-1775478269950,Garaj - Sales Enablement Toolkit,VIDEO_ATTACHMENT,9. What is Cloud Computing.mp4 (video/mp4)
+TKT-069,rollout-1775461349922,IoT & M2M - Jazz Biz Marketplace,VIDEO_ATTACHMENT,Marketplace Launch.mp4 (video/mp4)
+TKT-057,rollout-1775203298988,Mobile Communications - WhatsApp for Business Line,VIDEO_ATTACHMENT,WhatsApp for Business Line video.mp4 (video/mp4)
+TKT-054,rollout-1775202233491,Enterprise Mobility - Campaign Management Tool,VIDEO_ATTACHMENT,4. CMT.mp4 (video/mp4)
+TKT-320,rollout-1776686598292,Updated Device Issuance Process & Policy,DUPLICATE_SHORT_DESC,short_description appears 2 times
+TKT-117,rollout-1775521163237,Company Health Check Portal,DUPLICATE_SHORT_DESC,short_description appears 2 times
+TKT-107,rollout-1775520674593,Company Health Check Portal,DUPLICATE_SHORT_DESC,short_description appears 2 times
+TKT-010,rollout-1774579661337,Updated Device Issuance Process & Policy,DUPLICATE_SHORT_DESC,short_description appears 2 times
+TKT-188,rollout-1775552495204,Garaj - Office 365 Solution,MANY_ATTACHMENTS,13 attachments on one article
+TKT-094,rollout-1775478269950,Garaj - Sales Enablement Toolkit,MANY_ATTACHMENTS,18 attachments on one article
+TKT-087,rollout-1775475660632,Fixed Communications - Contact Center Solutions (SIP Based Omni Channel),MANY_ATTACHMENTS,10 attachments on one article
+TKT-083,rollout-1775468673848,Garaj - Jazz Cloud Box for Jazz Biz Customers,MANY_ATTACHMENTS,15 attachments on one article
+TKT-081,rollout-1775468142193,Garaj - M365 Suite for Jazz Biz Customers,MANY_ATTACHMENTS,11 attachments on one article
+TKT-056,rollout-1775202787830,OMNI360,MANY_ATTACHMENTS,17 attachments on one article
+TKT-045,rollout-1775198704238,Implementation of Late Fee,MANY_ATTACHMENTS,31 attachments on one article

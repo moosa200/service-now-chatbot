@@ -1,0 +1,142 @@
+{
+  "generated_at": "2026-05-01T07:57:31.863968Z",
+  "api_url": "http://119.160.105.200/api/chatbot/articles",
+  "pagination": {
+    "total_records": 216,
+    "returned_records": 216,
+    "offset": 0,
+    "limit": 500
+  },
+  "totals": {
+    "articles": 216,
+    "total_attachments": 495
+  },
+  "content_breakdown": {
+    "text_only": 37,
+    "attachments_only": 51,
+    "both_text_and_att": 106,
+    "neither": 22
+  },
+  "text_stats": {
+    "articles_with_text": 143,
+    "articles_empty_text": 73,
+    "articles_html_heavy": 104,
+    "articles_large_text": 0,
+    "max_plain_text_chars": 16577,
+    "avg_plain_text_chars": 2343
+  },
+  "attachment_stats": {
+    "articles_with_attachments": 157,
+    "total_attachment_files": 495,
+    "video_attachments": 9,
+    "content_type_breakdown": {
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": 25,
+      "application/pdf": 249,
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document": 164,
+      "application/msword": 8,
+      "application/vnd.ms-excel": 1,
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation": 39,
+      "video/quicktime": 4,
+      "video/mp4": 5
+    },
+    "total_size_bytes": 711749678,
+    "total_size_mb": 678.78,
+    "attachment_count_distribution": {
+      "0": 59,
+      "1": 82,
+      "2": 21,
+      "3": 12,
+      "4": 6,
+      "5": 7,
+      "6": 8,
+      "7": 4,
+      "8": 5,
+      "9": 5,
+      "10": 1,
+      "11": 1,
+      "13": 1,
+      "15": 1,
+      "17": 1,
+      "18": 1,
+      "31": 1
+    }
+  },
+  "taxonomy": {
+    "unique_knowledge_bases": 21,
+    "depth_distribution": {
+      "0": 44,
+      "1": 100,
+      "2": 72
+    },
+    "top_categories": [
+      {
+        "knowledge_base": "Process Repository > Products > GSM",
+        "count": 28
+      },
+      {
+        "knowledge_base": "Supporting Documents",
+        "count": 27
+      },
+      {
+        "knowledge_base": "Process Repository > Other",
+        "count": 18
+      },
+      {
+        "knowledge_base": "Portal Links",
+        "count": 17
+      },
+      {
+        "knowledge_base": "Process Repository > Onboarding Processes",
+        "count": 16
+      },
+      {
+        "knowledge_base": "Process Repository > Billing",
+        "count": 14
+      },
+      {
+        "knowledge_base": "Process Repository > Post Sales, CX and Escalation handling",
+        "count": 14
+      },
+      {
+        "knowledge_base": "Process Repository > Products > Cloud",
+        "count": 14
+      },
+      {
+        "knowledge_base": "Process Repository > Products > M2M/IoT",
+        "count": 13
+      },
+      {
+        "knowledge_base": "Process Repository > Products > Fixed",
+        "count": 10
+      }
+    ]
+  },
+  "date_range": {
+    "oldest": "2026-03-27T02:37:35.637Z",
+    "newest": "2026-04-30T12:13:08.664Z"
+  },
+  "duplicates": {
+    "duplicate_sys_ids": 0,
+    "duplicate_numbers": 0,
+    "duplicate_short_descriptions": 2
+  },
+  "data_quality_issue_counts": {
+    "EMPTY_ARTICLE": 22,
+    "TEXT_EMPTY_ATTACHMENT_ONLY": 51,
+    "HTML_HEAVY": 104,
+    "VIDEO_ATTACHMENT": 9,
+    "DUPLICATE_SHORT_DESC": 4,
+    "MANY_ATTACHMENTS": 7
+  },
+  "output_files": [
+    "raw_articles.json",
+    "summary.json",
+    "articles_metadata.csv",
+    "category_hierarchy.csv",
+    "attachments_metadata.csv",
+    "largest_attachments.csv",
+    "data_quality_issues.csv",
+    "field_coverage.csv",
+    "text_length_distribution.csv"
+  ]
+}

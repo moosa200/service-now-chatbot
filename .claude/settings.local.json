@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s --max-time 30 \"http://119.160.105.200/api/chatbot/articles\")",
+      "Bash(python -c \"import json; data=json.load\\(open\\('/tmp/articles_raw.json'\\)\\); r=data['result']; articles=r['articles']; print\\('Valid JSON: YES'\\); print\\('Total:', r.get\\('total_records'\\)\\); print\\('Returned:', r.get\\('returned_records'\\)\\); print\\('Parsed:', len\\(articles\\)\\)\")",
+      "PowerShell(cd E:\\\\service-now-chatbot; $env:SERVICENOW_USERNAME=\"admin\"; $env:SERVICENOW_PASSWORD=\"Kms@Hub`$ecure2025!\"; .\\\\venv\\\\Scripts\\\\python sync.py 2>&1 | Select-Object -First 30)",
+      "WebSearch",
+      "WebFetch(domain:repost.aws)",
+      "WebFetch(domain:aws.amazon.com)",
+      "WebFetch(domain:dev.to)"
+    ]
+  }
+}

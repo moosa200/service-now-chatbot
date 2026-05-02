@@ -1,0 +1,217 @@
+number,sys_id,short_description,knowledge_base,lastUpdate,text_raw_len,text_plain_len,text_is_empty,html_ratio,is_html_heavy,is_large_text,attachment_count,has_text,has_attachments
+TKT-327,rollout-1776880214489,GSM Boltons/Bundles/Package plans,Process Repository > Products > GSM,2026-04-22T17:50:15.089Z,384,316,0,0.4688,1,0,1,1,1
+TKT-326,rollout-1776853819146,ES Contract Management Policy version 0.6,Process Repository > Contract Management,2026-04-22T10:30:20.339Z,0,0,1,0.0,0,0,1,0,1
+TKT-325,rollout-1776853763779,Collection Policy,Process Repository > Billing,2026-04-22T10:29:23.991Z,0,0,1,0.0,0,0,1,0,1
+TKT-324,rollout-1776853672459,Discount & Deviation Policy,Process Repository > Billing,2026-04-22T10:27:52.889Z,0,0,1,0.0,0,0,1,0,1
+TKT-322,rollout-1776750760394,JBC Onboarding & Offboarding ,Process Repository > Onboarding Processes,2026-04-21T05:52:42.454Z,0,0,1,0.0,0,0,1,0,1
+TKT-321,rollout-1776687579334,Handsets Updated Prices - April 2026,Process Repository > Devices,2026-04-20T12:19:39.475Z,161177,12028,0,0.1547,1,0,0,1,0
+TKT-320,rollout-1776686598292,Updated Device Issuance Process & Policy,Process Repository > ServiceNow Lead Management,2026-04-20T12:17:20.896Z,61992,2550,0,0.0284,0,0,3,1,1
+TKT-315,rollout-1776424849462,New Daily Data Suspension for M2M Numbers Exceeding Data Limit,"Process Repository > Post Sales, CX and Escalation handling",2026-04-20T11:42:58.237Z,6623,1731,0,0.2401,1,0,0,1,0
+TKT-314,rollout-1776424747696,Auto-Monitoring and Dunning Update,Process Repository > CMET,2026-04-20T11:43:27.214Z,10583,3131,0,0.2296,1,0,0,1,0
+TKT-313,rollout-1776424254895,Sales Activation & Addition - B2B Reverification Letter Template,Supporting Documents,2026-04-17T11:10:54.897Z,0,0,1,0.0,0,0,1,0,1
+TKT-312,rollout-1776424191378,Sales Activation & Addition - Annex IV Change of SPOC 1,Supporting Documents,2026-04-17T11:09:51.382Z,0,0,1,0.0,0,0,1,0,1
+TKT-311,rollout-1776424158202,Sales Activation & Addition - Annex i,Supporting Documents,2026-04-17T11:09:18.204Z,0,0,1,0.0,0,0,1,0,1
+TKT-310,rollout-1776424085762,Master Agreements & Order Forms - Order form e Sell 2025,Supporting Documents,2026-04-17T11:08:05.764Z,0,0,1,0.0,0,0,1,0,1
+TKT-309,rollout-1776424035936,Master Agreements & Order Forms - Order Form Field Forms 2025,Supporting Documents,2026-04-17T11:07:15.938Z,0,0,1,0.0,0,0,1,0,1
+TKT-308,rollout-1776423992578,Master Agreements & Order Forms - Pool Data order form template for jazz business enterprise ag,Supporting Documents,2026-04-17T11:06:32.582Z,0,0,1,0.0,0,0,1,0,1
+TKT-307,rollout-1776423958701,Master Agreements & Order Forms - Updated MSA 04.11.2024 Without LPF and SC amounts 2025,Supporting Documents,2026-04-17T11:05:58.704Z,0,0,1,0.0,0,0,1,0,1
+TKT-306,rollout-1776423921589,Master Agreements & Order Forms - Order Form M2M IOT Solution and Devices 2025,Supporting Documents,2026-04-17T11:05:21.591Z,0,0,1,0.0,0,0,1,0,1
+TKT-305,rollout-1776423879327,Master Agreements & Order Forms - Order Form M2M Connectivity 2025,Supporting Documents,2026-04-17T11:04:39.330Z,0,0,1,0.0,0,0,1,0,1
+TKT-304,rollout-1776423837059,Master Agreements & Order Forms - Device Bundle Offer order form template for jazz business agr,Supporting Documents,2026-04-17T11:03:57.062Z,0,0,1,0.0,0,0,1,0,1
+TKT-303,rollout-1776423786103,Master Agreements & Order Forms - Order Form M2M Devices 2025,Supporting Documents,2026-04-17T11:03:06.105Z,0,0,1,0.0,0,0,1,0,1
+TKT-302,rollout-1776423745905,Master Agreements & Order Forms - Quantica API Integration SOF Final Draft 2025,Supporting Documents,2026-04-17T11:02:25.906Z,0,0,1,0.0,0,0,1,0,1
+TKT-301,rollout-1776423694824,Master Agreements & Order Forms - SLA Terms Conditions 2025,Supporting Documents,2026-04-17T11:01:34.826Z,0,0,1,0.0,0,0,1,0,1
+TKT-300,rollout-1776423645773,Master Agreements & Order Forms - Order form Field Force Management 2025,Supporting Documents,2026-04-17T11:00:45.778Z,0,0,1,0.0,0,0,1,0,1
+TKT-299,rollout-1776423600506,Master Agreements & Order Forms - Contract Extension Agreement v2 2025,Supporting Documents,2026-04-17T11:00:00.508Z,0,0,1,0.0,0,0,1,0,1
+TKT-298,rollout-1776423565841,Master Agreements & Order Forms - CMT order form template for jazz business enterprise agreemen,Supporting Documents,2026-04-17T10:59:25.845Z,0,0,1,0.0,0,0,1,0,1
+TKT-297,rollout-1776423522090,Master Agreements & Order Forms - Order Forms Samsung Knox 2025,Supporting Documents,2026-04-17T10:58:42.094Z,0,0,1,0.0,0,0,1,0,1
+TKT-296,rollout-1776423483698,Sales Activation & Addition - One SAF Form 1,Supporting Documents,2026-04-17T10:58:03.701Z,0,0,1,0.0,0,0,1,0,1
+TKT-295,rollout-1776423432853,Sales Activation & Addition - One SAF 3,Supporting Documents,2026-04-17T10:57:12.856Z,0,0,1,0.0,0,0,1,0,1
+TKT-294,rollout-1776423393912,Sales Activation & Addition - Userlist Template Annexure V,Supporting Documents,2026-04-17T10:56:33.915Z,0,0,1,0.0,0,0,1,0,1
+TKT-293,rollout-1776423358816,Master Agreements & Order Forms - Data & Device order form template for jazz business agreement,Supporting Documents,2026-04-17T10:55:58.820Z,0,0,1,0.0,0,0,1,0,1
+TKT-292,rollout-1776423318985,Master Agreements & Order Forms - Order form Microsoft 365 OLD,Supporting Documents,2026-04-17T10:55:18.989Z,0,0,1,0.0,0,0,1,0,1
+TKT-291,rollout-1776423288777,Master Agreements & Order Forms - Order form PABX 2025,Supporting Documents,2026-04-17T10:54:48.779Z,0,0,1,0.0,0,0,1,0,1
+TKT-290,rollout-1776423258396,Sales Activation & Addition - Change of Username Request Template 4 1,Supporting Documents,2026-04-17T10:54:18.398Z,0,0,1,0.0,0,0,1,0,1
+TKT-289,rollout-1776423189243,List of White Labelled Short Codes,Supporting Documents,2026-04-17T10:53:09.248Z,0,0,1,0.0,0,0,1,0,1
+TKT-288,rollout-1776422949120,Master Agreements & Order Forms - SOF Fixed Business 2025,Supporting Documents,2026-04-17T10:49:09.123Z,0,0,1,0.0,0,0,1,0,1
+TKT-287,rollout-1776422909370,Sales Activation & Addition - One SAF 2,Supporting Documents,2026-04-17T10:48:29.376Z,0,0,1,0.0,0,0,1,0,1
+TKT-286,rollout-1776421784340,Launch of Cloud Onboarding on ServiceNow,Process Repository > ServiceNow Lead Management,2026-04-20T05:00:57.062Z,8707,2113,0,0.2389,1,0,1,1,1
+TKT-285,rollout-1776421616234,Update | New Credit Policy for Enterprise Solutions,Process Repository > Credit Evaluation,2026-04-20T04:43:57.647Z,11441,2425,0,0.1302,1,0,1,1,1
+TKT-283,rollout-1776421029727,Launch of Jazz Enterprise Knowledge Management Repository,Process Repository > Other,2026-04-20T04:50:26.182Z,7397,1960,0,0.1947,1,0,1,1,1
+TKT-279,rollout-1776420756631,Escalation Matrix for Tickets (Information/Service Request/Complaint),"Process Repository > Post Sales, CX and Escalation handling",2026-04-20T11:48:40.950Z,3635,982,0,0.1981,1,0,1,1,1
+TKT-278,rollout-1776420669092, SFA Upgrade - Live Deployment,Process Repository > Other,2026-04-20T04:52:07.102Z,4279,756,0,0.2454,1,0,0,1,0
+TKT-277,rollout-1776420565543,Change of SPOC Updation - Refresher 5th May 2025,"Process Repository > Post Sales, CX and Escalation handling",2026-04-20T11:39:10.315Z,4294,938,0,0.2189,1,0,0,1,0
+TKT-276,rollout-1776414222659,Announcement: Launch of the On-Demand Data and Reporting Portal – Automated Reporting,Process Repository > Other,2026-04-20T04:51:33.759Z,472969,2009,0,0.0028,0,0,0,1,0
+TKT-275,rollout-1776413809003,Introduction of Third-Party Collection Agencies – Cedar Financial & Alams Recovery Services Limited,Process Repository > Billing,2026-04-20T05:20:23.520Z,9665,2318,0,0.178,1,0,0,1,0
+TKT-274,rollout-1776413752032,M2M connectivity & IoT solutions base plan refresher,Process Repository > Products > M2M/IoT,2026-04-20T06:38:59.821Z,36242,3711,0,0.1832,1,0,0,1,0
+TKT-273,rollout-1776413680384,"Promo Campaign: ""Smart Rewards for Smart Performers""",Process Repository > Other,2026-04-20T04:50:59.548Z,19352,3510,0,0.1716,1,0,0,1,0
+TKT-272,rollout-1776413605833,2G/3G Global Sunset and Impact on Roaming Services,Process Repository > Other,2026-04-20T04:50:03.342Z,24638,3113,0,0.1867,1,0,0,1,0
+TKT-271,rollout-1776413522726,Launch of Jazz 5G Services,Process Repository > Other,2026-04-20T04:49:38.803Z,22982,1873,0,0.2102,1,0,0,1,0
+TKT-268,rollout-1775734396363,Jazz Biz View - Asset & Fleet Management,Process Repository > Products > M2M/IoT,2026-04-16T07:03:51.398Z,122151,2832,0,0.0506,0,0,6,1,1
+TKT-267,rollout-1775733508601,Device Acknowledgement in Nucleus,Process Repository > Devices,2026-04-17T04:48:07.362Z,306045,2339,0,0.0086,0,0,1,1,1
+TKT-194,rollout-1775626679597,DISCOUNT PROCESS FOR SISTER CONCERN ENTITIES,Process Repository > Other,2026-04-20T11:42:38.387Z,3213,984,0,0.1494,1,0,1,1,1
+TKT-193,rollout-1775625697046,GSM Boltons & Bundles - Device Bundled Offer,Process Repository > Products > GSM,2026-04-17T04:55:11.973Z,258684,6259,0,0.0253,0,0,7,1,1
+TKT-192,rollout-1775625371014,Quantica All In Marketing,Process Repository > Onboarding Processes,2026-04-08T10:21:00.303Z,4846,1224,0,0.1837,1,0,3,1,1
+TKT-191,rollout-1775625150739,CPaaS Onboarding,Process Repository > Onboarding Processes,2026-04-30T06:38:17.599Z,12319,2574,0,0.2451,1,0,1,1,1
+TKT-190,rollout-1775553000584,IoT - Smart AgriSense Solution,Process Repository > Products > M2M/IoT,2026-04-17T04:58:31.243Z,5933797,0,1,0.0,0,0,1,0,1
+TKT-189,rollout-1775552698967,Enterprise Mobility - Jazz Biz Interact,Process Repository > Other,2026-04-17T05:00:16.462Z,105915,4890,0,0.1105,1,0,6,1,1
+TKT-188,rollout-1775552495204,Garaj - Office 365 Solution,Process Repository > Products > Cloud,2026-04-17T05:04:33.757Z,140896,3580,0,0.057,0,0,13,1,1
+TKT-187,rollout-1775549180228,IoT & M2M - Jazz Biz Fuelmatic,Process Repository > Products > M2M/IoT,2026-04-17T05:07:17.957Z,111396,3563,0,0.0416,0,0,6,1,1
+TKT-186,rollout-1775548488448,Garaj - Garaj Drive,Process Repository > Products > Cloud,2026-04-07T07:54:48.504Z,17829,4079,0,0.2126,1,0,2,1,1
+TKT-185,rollout-1775547717093,Manual Invoice Policy,Process Repository > Billing,2026-04-07T07:41:57.126Z,25546,4147,0,0.1785,1,0,1,1,1
+TKT-184,rollout-1775544638001,Special Numbers SOP,Process Repository > Number Management,2026-04-20T11:40:58.357Z,215732,9453,0,0.1558,1,0,0,1,0
+TKT-183,rollout-1775544517112,Multi Products Workflow on Service Now,Process Repository > ServiceNow Lead Management,2026-04-07T06:48:37.184Z,5827,1858,0,0.1442,1,0,3,1,1
+TKT-181,rollout-1775544176469,Introducing M2M International Roaming Bundles,Process Repository > Roaming,2026-04-17T05:08:56.357Z,3624554,0,1,0.0,0,0,0,0,0
+TKT-180,rollout-1775544049440,IBFT Posting,Process Repository > Billing,2026-04-17T05:15:44.866Z,206141,3827,0,0.0166,0,0,0,1,0
+TKT-179,rollout-1775543982609,"Payment Posting, Adjustment & Reversal Policy",Process Repository > Billing,2026-04-07T06:39:42.635Z,3066,714,0,0.1566,1,0,1,1,1
+TKT-178,rollout-1775543830091,Dispute Management,"Process Repository > Post Sales, CX and Escalation handling",2026-04-17T06:05:21.887Z,177317,16577,0,0.1607,1,0,2,1,1
+TKT-177,rollout-1775543721162,New Cloud Product Catalog,Process Repository > ServiceNow Lead Management,2026-04-07T06:35:21.184Z,90558,3639,0,0.1158,1,0,0,1,0
+TKT-176,rollout-1775543410148,Change Request Process Update,"Process Repository > Post Sales, CX and Escalation handling",2026-04-20T11:49:24.874Z,5913,2080,0,0.1759,1,0,4,1,1
+TKT-175,rollout-1775543063530,B2B Handset Insurance for GSM Portfolio,Process Repository > Devices,2026-04-07T06:28:21.162Z,8106,1510,0,0.0888,0,0,5,1,1
+TKT-174,rollout-1775542893284,Launch of Quantica Analytics Consulting Onboarding on ServiceNow,Process Repository > ServiceNow Lead Management,2026-04-16T06:53:04.490Z,5189,1027,0,0.1272,1,0,1,1,1
+TKT-173,rollout-1775542806532,Garaj SI Workflow over Service Now,Process Repository > ServiceNow Lead Management,2026-04-16T07:04:57.805Z,4590,825,0,0.1394,1,0,0,1,0
+TKT-172,rollout-1775542586881,Fixed Data Customer Acknowledgement Process,Process Repository > Other,2026-04-20T11:30:51.011Z,22811,2148,0,0.1754,1,0,0,1,0
+TKT-171,rollout-1775542517938,Business Line Process,Process Repository > Onboarding Processes,2026-04-07T06:15:18.006Z,7496,1583,0,0.2081,1,0,8,1,1
+TKT-170,rollout-1775542146009,IMSI Management Process,Process Repository > Number Management,2026-04-20T11:42:17.230Z,2941,1056,0,0.204,1,0,1,1,1
+TKT-169,rollout-1775542063797,Guidelines for Restoration of Blocked Numbers on Payment Commitment,"Process Repository > Post Sales, CX and Escalation handling",2026-04-07T06:07:43.799Z,7418,1534,0,0.1699,1,0,0,1,0
+TKT-168,rollout-1775541982750,Voluntary Number Suspension & Restoration Policy,"Process Repository > Post Sales, CX and Escalation handling",2026-04-07T06:06:22.764Z,31372,5399,0,0.1731,1,0,1,1,1
+TKT-167,rollout-1775541893971,Fixed and GSM withholding tax posting process,Process Repository > Billing,2026-04-07T06:04:53.976Z,0,0,1,0.0,0,0,1,0,1
+TKT-166,rollout-1775541817444,B2G Cloud Onboarding Now Live on ServiceNow,Process Repository > ServiceNow Lead Management,2026-04-16T06:53:18.746Z,6747,2329,0,0.1601,1,0,1,1,1
+TKT-165,rollout-1775541107112,GSM - Deposit/Waiver Sale - Activation Process,Process Repository > Products > GSM,2026-04-07T05:51:47.117Z,5307,1408,0,0.2035,1,0,1,1,1
+TKT-164,rollout-1775540982333,IoT - Push to Talk (Device Launch),Process Repository > Products > M2M/IoT,2026-04-17T05:19:48.186Z,5895265,0,1,0.0,0,0,0,0,0
+TKT-163,rollout-1775540834573,IDD Service Authorization,Process Repository > Onboarding Processes,2026-04-07T05:47:14.589Z,7344,1995,0,0.2233,1,0,3,1,1
+TKT-162,rollout-1775540679788,Garaj - Garaj Contact Center & Helpdesk Solutions (Enhancement & Price Revision),Process Repository > Products > Cloud,2026-04-07T05:44:39.794Z,31990,4186,0,0.1832,1,0,0,1,0
+TKT-161,rollout-1775540549227,FTTH Panel Service - Demo Process,Process Repository > Products > Fixed,2026-04-07T05:42:29.271Z,9336,2516,0,0.2292,1,0,2,1,1
+TKT-160,rollout-1775527267261,Fixed Communications - MMR,Process Repository > Products > Fixed,2026-04-16T07:06:02.035Z,13686,2134,0,0.1505,1,0,1,1,1
+TKT-159,rollout-1775527176810,Fixed Communications - Universal Access Number (UAN) Solution,Process Repository > Products > Fixed,2026-04-20T06:40:42.848Z,334910,3083,0,0.0107,0,0,6,1,1
+TKT-158,rollout-1775526994275,GSM - Privacy Defender,Process Repository > Products > GSM,2026-04-07T01:56:34.428Z,14568,3003,0,0.1853,1,0,5,1,1
+TKT-157,rollout-1775526799268,GSM - New Elite Base Plans (Update),Process Repository > Products > GSM,2026-04-07T01:53:19.274Z,46979,3576,0,0.1456,1,0,0,1,0
+TKT-156,rollout-1775526714093,GSM - Data + MIFI Promo,Process Repository > Products > GSM,2026-04-07T01:51:54.098Z,25888,2538,0,0.1584,1,0,0,1,0
+TKT-155,rollout-1775526636097,GSM - New Elite Base Plans,Process Repository > Products > GSM,2026-04-07T01:50:36.101Z,30408,3451,0,0.1901,1,0,0,1,0
+TKT-154,rollout-1775526565961,IoT - Water Quality Monitoring,Process Repository > Products > M2M/IoT,2026-04-17T05:22:53.445Z,3413497,0,1,0.0,0,0,1,0,1
+TKT-153,rollout-1775526483218,GSM - Managed Prepaid,Process Repository > Products > GSM,2026-04-07T01:48:03.243Z,10036,2695,0,0.2073,1,0,3,1,1
+TKT-152,rollout-1775526376209,Garaj - Webkaari,Process Repository > Products > Cloud,2026-04-17T05:23:43.627Z,315299,0,1,0.0001,0,0,0,0,0
+TKT-151,rollout-1775526274417,Garaj Connectivity Cloud (Pricing),Process Repository > Products > Cloud,2026-04-17T05:24:29.881Z,881022,0,1,0.0,0,0,0,0,0
+TKT-150,rollout-1775526181037,Garaj - PaMaaS,Process Repository > Products > Cloud,2026-04-07T01:43:01.066Z,2179628,0,1,0.0,0,0,0,0,0
+TKT-149,rollout-1775526020214,GSM SME - Introducing Smart Karobar Plans for SME Business,Process Repository > Products > GSM,2026-04-17T05:25:22.636Z,180970,0,1,0.0001,0,0,1,0,1
+TKT-148,rollout-1775525832949,IoT & M2M - Rainfall Intensity Monitoring,Process Repository > Products > M2M/IoT,2026-04-07T01:37:12.972Z,0,0,1,0.0,0,0,1,0,1
+TKT-147,rollout-1775525742554,IoT & M2M - Urban Flood Monitoring Solution,Process Repository > Products > M2M/IoT,2026-04-17T05:27:48.588Z,2572657,0,1,0.0,0,0,1,0,1
+TKT-146,rollout-1775525630753,GSM - Bulk Resource Allocation Platform (BRAP),Process Repository > Products > GSM,2026-04-20T06:39:46.651Z,2998,1062,0,0.1768,1,0,3,1,1
+TKT-145,rollout-1775525483853,Garaj - SalesSync,Process Repository > Products > Cloud,2026-04-17T05:29:16.239Z,237097,0,1,0.0,0,0,2,0,1
+TKT-144,rollout-1775525358110,Garaj - Connectivity Cloud,Process Repository > Products > Cloud,2026-04-17T05:30:41.911Z,556215,0,1,0.0002,0,0,2,0,1
+TKT-143,rollout-1775525177040,Fixed Deposit & Refund,Process Repository > Billing,2026-04-07T01:26:17.070Z,5068,1814,0,0.2131,1,0,1,1,1
+TKT-142,rollout-1775524914729,Quantica - Smart Host (Hospitality Management Services),Process Repository > Products > Quantica,2026-04-07T01:21:54.789Z,3934,1417,0,0.1296,1,0,1,1,1
+TKT-140,rollout-1775524535411,DBSS Manuals,Process Repository > DBSS Manuals,2026-04-16T10:21:31.200Z,0,0,1,0.0,0,0,5,0,1
+TKT-139,rollout-1775524409055,3G & 4G Coverage,"Process Repository > Post Sales, CX and Escalation handling",2026-04-07T01:13:29.097Z,0,0,1,0.0,0,0,1,0,1
+TKT-138,rollout-1775524269056,PAY G Blocker,Process Repository > Billing,2026-04-07T01:11:09.063Z,14572,4371,0,0.1743,1,0,0,1,0
+TKT-137,rollout-1775524197819,eSIMs for Jazz Business Customers,Process Repository > Number Management,2026-04-20T11:44:21.484Z,910940,3524,0,0.0036,0,0,0,1,0
+TKT-136,rollout-1775523954281,IoT Service Activation,Process Repository > Onboarding Processes,2026-04-07T01:05:54.325Z,7677,1597,0,0.228,1,0,1,1,1
+TKT-135,rollout-1775523624320,FTTH - BRAS As a Service,Process Repository > Onboarding Processes,2026-04-16T06:55:53.829Z,6128,2129,0,0.2219,1,0,2,1,1
+TKT-134,rollout-1775523480275,Garaj - SSP Onboarding,Process Repository > Onboarding Processes,2026-04-07T00:58:00.317Z,10963,1901,0,0.2408,1,0,5,1,1
+TKT-133,rollout-1775523352224,IoT & M2M - eCare,Process Repository > Products > M2M/IoT,2026-04-07T00:55:52.246Z,16456,1746,0,0.2327,1,0,2,1,1
+TKT-132,rollout-1775523255950,Quantica - Awaaz (Voice Promotion),Process Repository > Products > Quantica,2026-04-07T00:54:15.995Z,12419,1720,0,0.2931,1,0,3,1,1
+TKT-131,rollout-1775523072426,Quantica - Video Ring Back Tune (VRBT),Process Repository > Products > Quantica,2026-04-17T05:36:50.492Z,48035,906,0,0.0487,0,0,3,1,1
+TKT-130,rollout-1775522929263,Mobile Communications - Samsung KNOX MDM,Process Repository > Other,2026-04-17T05:38:05.487Z,166178,9159,0,0.0906,0,0,8,1,1
+TKT-129,rollout-1775522708595,MNP Porting,"Process Repository > Post Sales, CX and Escalation handling",2026-04-20T11:44:59.781Z,1042503,3827,0,0.0098,0,0,1,1,1
+TKT-128,rollout-1775522510701,International Roaming,Process Repository > Roaming,2026-04-28T05:57:22.812Z,42617,2451,0,0.2149,1,0,2,1,1
+TKT-127,rollout-1775522357388,A2P Messaging Policy,Process Repository > A2P Messaging Policy,2026-04-16T10:25:12.706Z,4593,1862,0,0.1785,1,0,0,1,0
+TKT-126,rollout-1775522218157,Fixed Customer Onboarding,Process Repository > Onboarding Processes,2026-04-07T00:36:58.193Z,12243,1297,0,0.2548,1,0,6,1,1
+TKT-125,rollout-1775521936034,Fixed Business Contract Management Policy,Process Repository > Contract Management,2026-04-16T10:33:52.923Z,17125,2570,0,0.3399,1,0,5,1,1
+TKT-124,rollout-1775521739485,Test Numbers Issuance,Process Repository > Number Management,2026-04-20T11:41:28.759Z,18228,2690,0,0.1904,1,0,1,1,1
+TKT-123,rollout-1775521397380,DNB,Portal Links,2026-04-07T00:23:17.382Z,0,0,1,0.0,0,0,0,0,0
+TKT-122,rollout-1775521360778,BET Portal,Portal Links,2026-04-07T00:22:40.780Z,0,0,1,0.0,0,0,0,0,0
+TKT-121,rollout-1775521324111,CVM /Neuclus,Portal Links,2026-04-07T00:22:04.112Z,0,0,1,0.0,0,0,0,0,0
+TKT-120,rollout-1775521289317,ALD,Portal Links,2026-04-07T00:21:29.319Z,0,0,1,0.0,0,0,0,0,0
+TKT-119,rollout-1775521240999,GET CER/CMET,Portal Links,2026-04-07T00:20:41.001Z,0,0,1,0.0,0,0,0,0,0
+TKT-118,rollout-1775521205360,IBFT,Portal Links,2026-04-07T00:20:05.362Z,0,0,1,0.0,0,0,0,0,0
+TKT-117,rollout-1775521163237,Company Health Check Portal,Portal Links,2026-04-07T00:19:23.239Z,0,0,1,0.0,0,0,0,0,0
+TKT-116,rollout-1775521089503,Bulk Invoices,Portal Links,2026-04-07T00:18:09.507Z,0,0,1,0.0,0,0,0,0,0
+TKT-115,rollout-1775521049686,JBC Search,Portal Links,2026-04-07T00:17:29.688Z,0,0,1,0.0,0,0,0,0,0
+TKT-114,rollout-1775521010676,Efront,Portal Links,2026-04-07T00:16:50.678Z,0,0,1,0.0,0,0,0,0,0
+TKT-113,rollout-1775520975099,Invoice Breakup,Portal Links,2026-04-07T00:16:15.101Z,0,0,1,0.0,0,0,0,0,0
+TKT-112,rollout-1775520936118,Invoice Breakup- B2B,Portal Links,2026-04-07T00:15:36.120Z,0,0,1,0.0,0,0,0,0,0
+TKT-111,rollout-1775520889966,Jazz -KMS Consumer,Portal Links,2026-04-07T00:14:49.968Z,0,0,1,0.0,0,0,0,0,0
+TKT-110,rollout-1775520829323,CMET,Portal Links,2026-04-07T00:13:49.324Z,0,0,1,0.0,0,0,0,0,0
+TKT-109,rollout-1775520780344,SPOC Search,Portal Links,2026-04-07T00:13:00.345Z,0,0,1,0.0,0,0,0,0,0
+TKT-108,rollout-1775520732860,JBC/RM & RH Details,Portal Links,2026-04-07T00:12:12.862Z,0,0,1,0.0,0,0,0,0,0
+TKT-107,rollout-1775520674593,Company Health Check Portal,Portal Links,2026-04-07T00:11:14.597Z,0,0,1,0.0,0,0,0,0,0
+TKT-097,rollout-1775479338653,Cloud Onboarding Revamp,Process Repository > Onboarding Processes,2026-04-17T05:42:29.282Z,172551,1764,0,0.0403,0,0,4,1,1
+TKT-096,rollout-1775479032979,Blocking Policy,"Process Repository > Post Sales, CX and Escalation handling",2026-04-17T05:43:10.803Z,305903,1110,0,0.003,0,0,2,1,1
+TKT-095,rollout-1775478909785,Change of SIM,Process Repository > Change Management,2026-04-17T06:02:53.630Z,108804,2303,0,0.0449,0,0,1,1,1
+TKT-094,rollout-1775478269950,Garaj - Sales Enablement Toolkit,Process Repository > Products > Cloud,2026-04-16T08:05:46.826Z,128287,1762,0,0.0162,0,0,18,1,1
+TKT-093,rollout-1775478020352,Change of Bill Day,Process Repository > Billing,2026-04-06T12:20:20.366Z,14167,2013,0,0.3,1,0,2,1,1
+TKT-092,rollout-1775477869144,Fixed Communications - Toll Free Number Service,Process Repository > Products > Fixed,2026-04-17T06:01:46.182Z,508603,3788,0,0.0095,0,0,3,1,1
+TKT-091,rollout-1775477711751,GSM Promo 2025,Process Repository > Products > GSM,2026-04-06T12:15:11.761Z,0,0,1,0.0,0,0,1,0,1
+TKT-090,rollout-1775477234304,CPaaS,Process Repository > Products > Quantica,2026-04-17T06:00:56.088Z,188269,3289,0,0.025,0,0,8,1,1
+TKT-089,rollout-1775476979902,Enterprise Mobility - Field Force Management,Process Repository > Other,2026-04-17T06:00:15.463Z,209916,2361,0,0.0323,0,0,9,1,1
+TKT-088,rollout-1775476714215,Enterprise Mobility - Field Forms Solution,Process Repository > Other,2026-04-06T11:58:34.320Z,82216,10655,0,0.181,1,0,7,1,1
+TKT-087,rollout-1775475660632,Fixed Communications - Contact Center Solutions (SIP Based Omni Channel),Process Repository > Products > Fixed,2026-04-06T11:41:00.689Z,82036,10645,0,0.1809,1,0,10,1,1
+TKT-086,rollout-1775475122688,Fixed Communications - Enterprise Surveillance Solution,Process Repository > Products > Fixed,2026-04-06T11:32:02.785Z,35523,5709,0,0.2021,1,0,9,1,1
+TKT-085,rollout-1775469060728,Fixed Communications - Jazz Smart SIP PBX,Process Repository > Products > Fixed,2026-04-06T23:36:23.148Z,49591,6907,0,0.1736,1,0,1,1,1
+TKT-084,rollout-1775468811791,Garaj - Business Line Value Base Price Revision,Process Repository > Products > Cloud,2026-04-06T09:46:51.846Z,38061,2252,0,0.1621,1,0,1,1,1
+TKT-083,rollout-1775468673848,Garaj - Jazz Cloud Box for Jazz Biz Customers,Process Repository > Products > Cloud,2026-04-30T12:00:17.477Z,122439,3300,0,0.023,0,0,15,1,1
+TKT-082,rollout-1775468426677,Garaj - Jazz eSell,Process Repository > Products > Cloud,2026-04-17T05:59:24.867Z,330541,4193,0,0.0283,0,0,9,1,1
+TKT-081,rollout-1775468142193,Garaj - M365 Suite for Jazz Biz Customers,Process Repository > Products > Cloud,2026-04-06T09:35:43.588Z,175568,3019,0,0.035,0,0,11,1,1
+TKT-080,rollout-1775467819438,GSM - Base Plans Monetization,Process Repository > Products > GSM,2026-04-06T09:30:19.442Z,78565,4180,0,0.1695,1,0,2,1,1
+TKT-079,rollout-1775467681822,GSM - Implementation of Service Charges,Process Repository > Products > GSM,2026-04-06T09:28:01.847Z,14664,3754,0,0.1773,1,0,5,1,1
+TKT-078,rollout-1775467530161,GSM - Jazz Biz Menu,Process Repository > Products > GSM,2026-04-06T09:25:30.167Z,15629,3810,0,0.2483,1,0,1,1,1
+TKT-077,rollout-1775467457043,GSM - Jazz Smart SIP PBX,Process Repository > Products > GSM,2026-04-06T09:24:17.048Z,48148,7003,0,0.1716,1,0,1,1,1
+TKT-076,rollout-1775467360214,GSM Boltons & Bundles,Process Repository > Products > GSM,2026-04-06T09:22:40.254Z,0,0,1,0.0,0,0,8,0,1
+TKT-075,rollout-1775467204631,GSM Boltons & Bundles - Data,Process Repository > Products > GSM,2026-04-06T09:20:04.637Z,171315,12978,0,0.1856,1,0,1,1,1
+TKT-074,rollout-1775462344432,GSM Boltons & Bundles - IDD,Process Repository > Products > GSM,2026-04-06T07:59:04.435Z,25559,3360,0,0.2003,1,0,1,1,1
+TKT-073,rollout-1775462195468,GSM Boltons & Bundles - Pro Packages Demo,Process Repository > Products > GSM,2026-04-06T07:56:35.474Z,0,0,1,0.0,0,0,2,0,1
+TKT-072,rollout-1775462060942,GSM Boltons & Bundles - Roaming,Process Repository > Roaming,2026-04-17T05:51:48.356Z,273300,6259,0,0.0526,0,0,2,1,1
+TKT-071,rollout-1775461792721,GSM VAS & Info Services,Process Repository > Products > GSM,2026-04-06T07:49:53.026Z,0,0,1,0.0,0,0,6,0,1
+TKT-070,rollout-1775461618090,GSM VAS & Info Services - Handsets for B2B Customers,Process Repository > Products > GSM,2026-04-17T05:56:59.091Z,203535,9602,0,0.1011,1,0,1,1,1
+TKT-069,rollout-1775461349922,IoT & M2M - Jazz Biz Marketplace,Process Repository > Products > M2M/IoT,2026-04-17T05:46:55.140Z,100559,892,0,0.0087,0,0,1,1,1
+TKT-068,rollout-1775461166887,IoT & M2M - Jazz Biz Vantage Solution,Process Repository > Products > M2M/IoT,2026-04-06T07:39:27.146Z,201938,10935,0,0.0839,0,0,9,1,1
+TKT-067,rollout-1775460876780,Jazz Biz Book,Process Repository > Devices,2026-04-20T11:29:22.083Z,133427,6866,0,0.0596,0,0,0,1,0
+TKT-066,rollout-1775460624293,Jazz Bizz Insights - Precision Marketing,Process Repository > Products > Quantica,2026-04-06T07:30:24.327Z,1122963,6626,0,0.0124,0,0,8,1,1
+TKT-065,rollout-1775459353857,Jazz Business World,Process Repository > Products > Quantica,2026-04-06T07:09:14.065Z,511400,4895,0,0.0091,0,0,9,1,1
+TKT-064,rollout-1775206227778,IoT & M2M - Raabta Slab Based Pricing Fuctionality,Process Repository > Products > M2M/IoT,2026-04-03T08:50:27.781Z,243610,1840,0,0.0099,0,0,0,1,0
+TKT-063,rollout-1775206022477,IoT & M2M - Tracker Service,Process Repository > Products > M2M/IoT,2026-04-03T08:47:02.480Z,37286,2830,0,0.1518,1,0,0,1,0
+TKT-062,rollout-1775205873130,Mobile Communications - Audiocast Solution,Process Repository > Products > GSM,2026-04-03T08:44:45.467Z,133953,5301,0,0.0503,0,0,6,1,1
+TKT-061,rollout-1775205694742,Mobile Communications - Biz Prepaid,Process Repository > Products > GSM,2026-04-03T08:41:34.753Z,62352,7193,0,0.1556,1,0,0,1,0
+TKT-060,rollout-1775205600348,Mobile Communications - Business Line,Process Repository > Products > GSM,2026-04-03T08:40:18.030Z,144053,6432,0,0.0872,0,0,6,1,1
+TKT-059,rollout-1775204516242,Mobile Communications - Jazz Office in a Box,Process Repository > Products > GSM,2026-04-03T08:21:56.305Z,105574,2054,0,0.0179,0,0,4,1,1
+TKT-058,rollout-1775203722461,Mobile Communications - Pool Data,Process Repository > Products > GSM,2026-04-03T08:08:42.546Z,61936,6510,0,0.1419,1,0,2,1,1
+TKT-057,rollout-1775203298988,Mobile Communications - WhatsApp for Business Line,Process Repository > Products > GSM,2026-04-03T08:02:07.139Z,0,0,1,0.0,0,0,7,0,1
+TKT-056,rollout-1775202787830,OMNI360,Process Repository > Other,2026-04-03T07:55:40.996Z,92466,2840,0,0.0243,0,0,17,1,1
+TKT-055,rollout-1775202375382,Quantica - Boost,Process Repository > Products > Quantica,2026-04-03T07:46:15.391Z,545789,2758,0,0.0116,0,0,0,1,0
+TKT-054,rollout-1775202233491,Enterprise Mobility - Campaign Management Tool,Process Repository > Products > GSM,2026-04-30T12:13:08.664Z,149205,8999,0,0.2239,1,0,4,1,1
+TKT-053,rollout-1775201226048,SOP for Contact Center and Helpdesk - Activation and Billing,Process Repository > Number Management,2026-04-03T07:27:11.847Z,26562,4433,0,0.1272,1,0,1,1,1
+TKT-052,rollout-1775200688148,Repeater SIMs Issuance,Process Repository > Number Management,2026-04-03T07:18:14.872Z,36556,3763,0,0.1004,1,0,2,1,1
+TKT-051,rollout-1775200473983,Partnership Management,Process Repository > Other,2026-04-20T12:28:40.157Z,140347,10872,0,0.1848,1,0,2,1,1
+TKT-050,rollout-1775200288020,NTC - New Sale,Process Repository > Other,2026-04-03T07:11:28.039Z,0,0,1,0.0,0,0,1,0,1
+TKT-049,rollout-1775200138138,M2M Service Activation,Process Repository > Onboarding Processes,2026-04-03T07:09:03.137Z,13823,1835,0,0.1215,1,0,1,1,1
+TKT-048,rollout-1775199943479,LPF,Process Repository > Billing,2026-04-03T07:05:51.697Z,39712,5770,0,0.1199,1,0,3,1,1
+TKT-047,rollout-1775199797750,JB Sales Creation in SFA,Process Repository > Other,2026-04-03T07:03:17.761Z,23640,4066,0,0.1607,1,0,0,1,0
+TKT-046,rollout-1775199406077,IP Whitelisting for Fixed Services,Process Repository > Products > Fixed,2026-04-20T06:37:58.920Z,125212,1969,0,0.0114,0,0,7,1,1
+TKT-045,rollout-1775198704238,Implementation of Late Fee,Process Repository > Billing,2026-04-03T06:46:36.675Z,10715,1394,0,0.1596,1,0,31,1,1
+TKT-044,rollout-1775196891733,B2B/I2B Movement Process & Hierarchy Rectification,Process Repository > Other,2026-04-08T05:29:25.953Z,8708,1800,0,0.1654,1,0,1,1,1
+TKT-043,rollout-1775196733433,Garaj SSP,Process Repository > Products > Cloud,2026-04-20T06:37:09.087Z,73846,4242,0,0.2425,1,0,2,1,1
+TKT-042,rollout-1775196485720,Fixed Revamp,Process Repository > Products > Fixed,2026-04-20T05:22:35.068Z,13940,2464,0,0.1083,1,0,1,1,1
+TKT-041,rollout-1775196132622,Fixed Lines,Process Repository > Products > Fixed,2026-04-20T05:23:28.232Z,3615,649,0,0.1383,1,0,1,1,1
+TKT-040,rollout-1775195835006,Enterprise Catalogue Blocking,Process Repository > Credit Evaluation,2026-04-03T05:57:15.048Z,0,0,1,0.0,0,0,1,0,1
+TKT-038,rollout-1775195258369,Customer Escalation Matrix,"Process Repository > Post Sales, CX and Escalation handling",2026-04-03T05:47:51.344Z,10406,2059,0,0.1441,1,0,2,1,1
+TKT-037,rollout-1775194946179,Credit Limit Rationalization,Process Repository > Credit Evaluation,2026-04-03T05:42:26.192Z,18271,2565,0,0.1357,1,0,1,1,1
+TKT-035,rollout-1774959270870,B2B Sales Settlement,"Process Repository > Post Sales, CX and Escalation handling",2026-03-31T12:14:34.263Z,9158,2082,0,0.1682,1,0,1,1,1
+TKT-034,rollout-1774958542125,Telco AdTech,Process Repository > Onboarding Processes,2026-04-16T06:57:57.161Z,19299,2682,0,0.115,1,0,2,1,1
+TKT-033,rollout-1774958374529,CMS Bolton & Bundle Activation & Modification,Process Repository > Credit Evaluation,2026-04-20T11:35:47.161Z,91330,5198,0,0.2469,1,0,0,1,0
+TKT-032,rollout-1774958234576,CMT - Bulk SMS Campaign,Process Repository > Devices,2026-04-20T11:38:13.962Z,64262,3920,0,0.1623,1,0,0,1,0
+TKT-031,rollout-1774958037385,Corporate RBT,Process Repository > Onboarding Processes,2026-03-31T11:54:07.521Z,0,0,1,0.0,0,0,2,0,1
+TKT-030,rollout-1774957508042,Billing Adjustment - Service Requests,Process Repository > Billing,2026-03-31T11:45:08.111Z,0,0,1,0.0,0,0,4,0,1
+TKT-017,rollout-1774785760684,B2B FNF Members Onboarding,Process Repository > Onboarding Processes,2026-03-29T12:02:56.632Z,375274,3380,0,0.0042,0,0,5,1,1
+TKT-016,rollout-1774580348971,A2P Complaint Handling & Escalation Matrix,"Process Repository > Post Sales, CX and Escalation handling",2026-03-27T02:59:08.972Z,22912,1939,0,0.1589,1,0,0,1,0
+TKT-015,rollout-1774580265934,B2G Cloud SI Workflow Now Live on ServiceNow,Process Repository > ServiceNow Lead Management,2026-04-16T06:53:47.238Z,6513,1058,0,0.172,1,0,0,1,0
+TKT-014,rollout-1774580154657,IoT & M2M - Demo Process,Process Repository > Onboarding Processes,2026-03-27T02:55:54.679Z,12208,2000,0,0.1474,1,0,1,1,1
+TKT-013,rollout-1774580011251,Network Complaint Handling & Dedicated Solutions,"Process Repository > Post Sales, CX and Escalation handling",2026-03-27T02:53:31.300Z,53450,5278,0,0.1377,1,0,2,1,1
+TKT-012,rollout-1774579853010,Reversal Charges at Special Number Process,Process Repository > Number Management,2026-04-20T11:41:43.668Z,0,0,1,0.0,0,0,1,0,1
+TKT-011,rollout-1774579765237,S26 Promo – Free 1TB Bundle Activation Process,Process Repository > Devices,2026-03-27T02:49:25.246Z,6208,784,0,0.1353,1,0,1,1,1
+TKT-010,rollout-1774579661337,Updated Device Issuance Process & Policy,Process Repository > Devices,2026-04-20T12:16:46.023Z,48390,2767,0,0.0355,0,0,3,1,1
+TKT-009,rollout-1774579500200,SME- Onboarding Process,Process Repository > Onboarding Processes,2026-03-27T02:45:00.216Z,8263,1237,0,0.1174,1,0,1,1,1
+TKT-008,rollout-1774579383302,Blocking on International Roaming,Process Repository > Roaming,2026-04-16T10:28:40.781Z,30363,2869,0,0.1551,1,0,0,1,0
+TKT-007,rollout-1774579272412,Bill Payments through IBFT,Process Repository > Billing,2026-03-27T02:41:12.447Z,34572,6131,0,0.1348,1,0,3,1,1
+TKT-006,rollout-1774579146251,Total Debt Monitoring for Pakistan Air Force,Process Repository > Credit Evaluation,2026-04-16T10:30:28.812Z,28657,2126,0,0.1274,1,0,0,1,0
+TKT-005,rollout-1774579055635,B2B Sales in Non NTN Organizations,Process Repository > Other,2026-03-27T02:37:35.637Z,22152,5071,0,0.1625,1,0,0,1,0
+TKT-004,rollout-1774578901127,Service Now Lead Management ,Process Repository > ServiceNow Lead Management,2026-04-30T06:34:38.875Z,16828,2658,0,0.1379,1,0,4,1,1

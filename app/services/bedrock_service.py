@@ -18,16 +18,12 @@ logger = logging.getLogger(__name__)
 
 
 # =============================================================================
-# BACKWARD-COMPATIBLE METADATA
+# METADATA FIELD NAMES
 # =============================================================================
-# This file works with your current sync metadata:
-# main_category, section, product, source_type, article_number, file_name,
-# attachment_file_hash.
-#
-# Later, when you refactor sync, rename:
-# main_category -> root
-# product -> product_family
-# and move multiproducts to topic_tags.
+# Metadata fields written by sync.py and used here for retrieval filters:
+# kb_domain, main_category, section, sub_category,
+# product, source_type, article_number,
+# attachment_file_hash, file_name, lastUpdate
 # =============================================================================
 
 ALLOWED_METADATA = {
@@ -38,7 +34,7 @@ ALLOWED_METADATA = {
         "m2m",
         "quantica",
         "b2g",
-        "multiproducts",  # legacy compatibility only
+        "multiproducts",
     ],
     "section": [
         "Products",
@@ -66,9 +62,40 @@ ALLOWED_METADATA = {
         "Supporting Documents",
         "Portal Links",
     ],
+    "kb_domain": [
+        "GSM",
+        "Cloud",
+        "M2M/IoT",
+        "Fixed",
+        "Quantica",
+        "Billing",
+        "Onboarding Processes",
+        "ServiceNow Lead Management",
+        "Post Sales, CX and Escalation handling",
+        "Devices",
+        "Number Management",
+        "Credit Evaluation",
+        "Roaming",
+        "Contract Management",
+        "CMET",
+        "DBSS Manuals",
+        "A2P Messaging Policy",
+        "Change Management",
+        "Other",
+        "Supporting Documents",
+        "Portal Links",
+    ],
 }
 
 REAL_PRODUCT_FAMILIES = {"gsm", "cloud", "fixed", "m2m", "quantica"}
+
+_PRODUCT_TO_KB_DOMAIN = {
+    "gsm": "GSM",
+    "cloud": "Cloud",
+    "fixed": "Fixed",
+    "m2m": "M2M/IoT",
+    "quantica": "Quantica",
+}
 
 DEFAULT_FULL_DOC_PREFIX = "full-docs/"
 MAX_FULL_DOC_CHARS = 180_000
@@ -180,21 +207,38 @@ class RetrievalAttempt:
 # BASIC HELPERS
 # =============================================================================
 
+_INAPPROPRIATE_PATTERNS = re.compile(
+    r"\b(fuck|shit|bitch|cunt|dick|cock|pussy|sex|porn|nude|naked|boobs|tits|nipple|masturbat|orgasm|erection)\b",
+    re.IGNORECASE,
+)
+
+
 def is_conversational(question: str) -> bool:
-    q = question.lower().strip()
+    q = re.sub(r"[^a-z0-9\s]", "", question.lower().strip())
+    q = re.sub(r"\s+", " ", q).strip()
+    q = re.sub(r"\br\b", "are", q)
+    q = re.sub(r"\bu\b", "you", q)
     return q in {
         "hi",
         "hello",
         "hey",
         "how are you",
-        "how r you",
         "good morning",
         "good afternoon",
         "good evening",
         "who are you",
+        "what are you",
         "what can you do",
         "help",
+        "thanks",
+        "thank you",
+        "ok",
+        "okay",
     }
+
+
+def is_inappropriate(question: str) -> bool:
+    return bool(_INAPPROPRIATE_PATTERNS.search(question))
 
 
 def normalize_query(query: str) -> str:
@@ -282,57 +326,6 @@ def detect_topic_tags(q: str) -> List[str]:
     return sorted(set(tags))
 
 
-def expand_search_query(q: str, product_family: Optional[str], topic_tags: List[str]) -> str:
-    expansions = [q]
-
-    if product_family == "gsm" and "packages" in topic_tags:
-        expansions.extend([
-            "GSM packages",
-            "GSM bundles",
-            "GSM boltons",
-            "GSM base plans",
-            "GSM package plans",
-            "GSM Boltons Bundles Package plans",
-        ])
-
-    if product_family == "quantica" and "tat" in topic_tags:
-        expansions.extend([
-            "Quantica TAT",
-            "Quantica turnaround",
-            "Quantica timeline",
-            "Quantica onboarding TAT",
-            "Quantica SLA",
-        ])
-
-    if product_family == "cloud" and "tat" in topic_tags:
-        expansions.extend([
-            "Cloud TAT",
-            "Garaj TAT",
-            "Cloud onboarding TAT",
-            "Cloud onboarding timeline",
-            "Garaj onboarding timeline",
-        ])
-
-    if "multiproduct" in topic_tags:
-        expansions.extend([
-            "Multi Products Workflow on Service Now",
-            "Multiproducts Service Now Tender Manual",
-            "Multi Products Opportunity Create New Opportunity Request",
-            "ServiceNow Lead Management Multi Products Opportunity",
-        ])
-
-    seen = set()
-    clean = []
-
-    for item in expansions:
-        item = re.sub(r"\s+", " ", item).strip()
-        key = item.lower()
-        if item and key not in seen:
-            seen.add(key)
-            clean.append(item)
-
-    return " OR ".join(clean[:8])
-
 
 # =============================================================================
 # BEDROCK SERVICE
@@ -409,8 +402,9 @@ class BedrockService:
         answer_scope = "focused"
         requires_document_expansion = False
         retrieval_strategy = "standard"
-        main_category = "Process Repository"
+        main_category = None
         section = None
+        kb_domain = None
         source_type = None
         rule_confidence = 0.55
 
@@ -418,6 +412,7 @@ class BedrockService:
             answer_scope = "brief"
             retrieval_strategy = "portal_lookup"
             main_category = "Portal Links"
+            kb_domain = "Portal Links"
             requires_document_expansion = False
             rule_confidence = 0.90
 
@@ -425,6 +420,7 @@ class BedrockService:
             answer_scope = "focused"
             retrieval_strategy = "supporting_document_lookup"
             main_category = "Supporting Documents"
+            kb_domain = "Supporting Documents"
             source_type = "attachment"
             requires_document_expansion = False
             rule_confidence = 0.88
@@ -432,47 +428,54 @@ class BedrockService:
         elif _contains_any(q, TAT_TERMS):
             answer_scope = "comprehensive"
             retrieval_strategy = "multi_document"
+            main_category = "Process Repository"
+            kb_domain = _PRODUCT_TO_KB_DOMAIN.get(product_family) if product_family else None
             requires_document_expansion = True
             rule_confidence = 0.90
 
         elif _contains_any(q, PACKAGE_TERMS):
             answer_scope = "comprehensive"
             retrieval_strategy = "multi_document"
+            main_category = "Process Repository"
+            kb_domain = _PRODUCT_TO_KB_DOMAIN.get(product_family) if product_family else None
             requires_document_expansion = True
-            if product_family:
-                section = "Products"
             rule_confidence = 0.88
 
         elif _contains_any(q, PROCESS_TERMS):
             answer_scope = "comprehensive"
             retrieval_strategy = "single_document"
+            main_category = "Process Repository"
+            kb_domain = _PRODUCT_TO_KB_DOMAIN.get(product_family) if product_family else None
             requires_document_expansion = True
             rule_confidence = 0.82
 
         elif product_family and q.strip() in {product_family, *PRODUCT_ALIASES.get(product_family, [])}:
             answer_scope = "overview"
             retrieval_strategy = "overview"
+            main_category = "Process Repository"
+            kb_domain = _PRODUCT_TO_KB_DOMAIN.get(product_family)
             requires_document_expansion = False
             rule_confidence = 0.80
 
         if "multiproduct" in q:
             answer_scope = "comprehensive"
             retrieval_strategy = "single_document"
-            requires_document_expansion = True
+            main_category = "Process Repository"
+            kb_domain = "ServiceNow Lead Management"
             section = "ServiceNow Lead Management"
+            requires_document_expansion = True
             topic_tags = sorted(set(topic_tags + ["multiproduct", "servicenow"]))
             rule_confidence = 0.90
-
-        retrieval_query = expand_search_query(q, product_family, topic_tags)
 
         return {
             "product": product_family,
             "product_family": product_family,
             "section": section,
+            "kb_domain": kb_domain,
             "source_type": source_type,
             "main_category": main_category,
             "topic_tags": topic_tags,
-            "retrieval_query": retrieval_query,
+            "retrieval_query": q,
             "suggested_num_results": 20 if retrieval_strategy == "multi_document" else 12,
             "answer_scope": answer_scope,
             "requires_document_expansion": requires_document_expansion,
@@ -505,6 +508,10 @@ product: {json.dumps(ALLOWED_METADATA["product"])}
 section: {json.dumps(ALLOWED_METADATA["section"])}
 source_type: {json.dumps(ALLOWED_METADATA["source_type"])}
 main_category: {json.dumps(ALLOWED_METADATA["main_category"])}
+kb_domain: {json.dumps(ALLOWED_METADATA["kb_domain"])}
+
+kb_domain is the most reliable filter field. It is the rightmost leaf segment of the knowledge_base path.
+Use kb_domain instead of section for domain-level filtering whenever possible.
 
 Answer scopes:
 - brief
@@ -525,8 +532,9 @@ Return this exact JSON:
   "product": null,
   "product_family": null,
   "section": null,
+  "kb_domain": null,
   "source_type": null,
-  "main_category": "Process Repository",
+  "main_category": null,
   "topic_tags": [],
   "retrieval_query": "",
   "suggested_num_results": 10,
@@ -598,14 +606,13 @@ User question:
     def _sanitize_classification(self, route: Dict[str, Any], original_question: str) -> Dict[str, Any]:
         cleaned: Dict[str, Any] = {}
 
-        for key in ["product", "section", "source_type", "main_category"]:
+        for key in ["product", "section", "source_type", "main_category", "kb_domain"]:
             value = route.get(key)
             if isinstance(value, str):
                 value = value.strip()
             cleaned[key] = value if value in ALLOWED_METADATA[key] else None
-        
-        # Never allow LLM/classifier to hard-route by source_type.
-        # Correct answer may be in article text or attachment.
+
+        # Never hard-filter by source_type — correct answer may be in article text or attachment.
         cleaned["source_type"] = None
 
         product_family = route.get("product_family") or cleaned.get("product")
@@ -687,18 +694,18 @@ User question:
             final["requires_document_expansion"] = rule_route.get("requires_document_expansion", False)
             final["reason"] = f"Rule-protected route applied. LLM reason: {llm_route.get('reason', '')}"
 
-        for key in ["product", "product_family", "section", "main_category"]:
+        for key in ["product", "product_family", "section", "kb_domain", "main_category"]:
             if not final.get(key) and rule_route.get(key):
                 final[key] = rule_route[key]
 
         topic_tags = sorted(set((final.get("topic_tags") or []) + (rule_route.get("topic_tags") or [])))
         final["topic_tags"] = topic_tags
 
-        final["retrieval_query"] = expand_search_query(
-            final.get("retrieval_query") or rule_route.get("retrieval_query") or "",
-            final.get("product_family") or final.get("product"),
-            topic_tags,
-        )
+        final["retrieval_query"] = (
+            final.get("retrieval_query")
+            or rule_route.get("retrieval_query")
+            or ""
+        ).strip()
 
         # Never allow source_type to become a hard retrieval route/filter.
         # The correct answer may be in article text or an attachment/manual.
@@ -739,7 +746,8 @@ User question:
         product = classification.get("product") or classification.get("product_family")
         section = classification.get("section")
         source_type = classification.get("source_type")
-        main_category = classification.get("main_category") or "Process Repository"
+        kb_domain = classification.get("kb_domain")
+        main_category = classification.get("main_category")
 
         suggested = classification.get("suggested_num_results", requested_num_results)
         try:
@@ -787,18 +795,17 @@ User question:
             attempts.append(RetrievalAttempt("supporting_docs_no_filter", query, 15, None))
             return attempts
 
-        # Safe first attempt: Process Repository root only.
-        attempts.append(
-            RetrievalAttempt(
-                name="process_repository_root_only",
-                query=query,
-                num_results=num_results,
-                metadata_filter=_equals_filter("main_category", main_category) if main_category else None,
+        # Most specific first — kb_domain is the reliable leaf-level field.
+        if kb_domain and kb_domain in ALLOWED_METADATA["kb_domain"]:
+            attempts.append(
+                RetrievalAttempt(
+                    name="kb_domain_filter",
+                    query=query,
+                    num_results=num_results,
+                    metadata_filter=_equals_filter("kb_domain", kb_domain),
+                )
             )
-        )
-
-        # Real product family only. Do not hard-filter multiproducts.
-        if product in REAL_PRODUCT_FAMILIES:
+        elif product in REAL_PRODUCT_FAMILIES:
             attempts.append(
                 RetrievalAttempt(
                     name="product_family_filter",
@@ -810,9 +817,7 @@ User question:
                     ]),
                 )
             )
-
-        # Section filter is an attempt, not a blocker.
-        if section in ALLOWED_METADATA["section"]:
+        elif section in ALLOWED_METADATA["section"]:
             attempts.append(
                 RetrievalAttempt(
                     name="section_filter",
@@ -825,6 +830,15 @@ User question:
                 )
             )
 
+        # Broader fallback — category level.
+        attempts.append(
+            RetrievalAttempt(
+                name="category_root_filter",
+                query=query,
+                num_results=num_results,
+                metadata_filter=_equals_filter("main_category", main_category) if main_category else None,
+            )
+        )
 
         attempts.append(RetrievalAttempt("no_filter_broad", query, num_results, None))
 
@@ -887,6 +901,7 @@ User question:
 
             logger.info("Retrieval attempt completed | name=%s | raw_results=%s", attempt.name, len(raw_results))
 
+            new_in_attempt = 0
             for item in raw_results:
                 location = item.get("location", {})
                 content_text = item.get("content", {}).get("text", "")
@@ -898,6 +913,17 @@ User question:
                 seen.add(fingerprint)
                 item["_retrieval_attempt"] = attempt.name
                 all_raw.append(item)
+                new_in_attempt += 1
+
+            attempt_logs[-1]["new_unique"] = new_in_attempt
+
+            if new_in_attempt >= MIN_RETRIEVAL_RESULTS:
+                logger.info(
+                    "Early exit after attempt '%s' | new_unique=%s",
+                    attempt.name,
+                    new_in_attempt,
+                )
+                break
 
         return all_raw, attempt_logs
 
@@ -1463,7 +1489,6 @@ For Excel/workbook sources:
 - Do not finish the answer until every sheet/page has either:
   1. a full extracted table/list, or
   2. a clear note saying the sheet had no detailed rows.
-- For GSM packages specifically, include Data/SMS/WhatsApp, Voice Bolt-ons, IDD Bolton, Control Bolton, Managed Prepaid, NTC, PBC, CTO, and Pro/Control/Bizz/Elite/Smart Karobar sections.
 """
         elif answer_scope == "brief":
             scope_instruction = """
@@ -1572,6 +1597,15 @@ Answer:
         num_results: int = 10,
     ) -> Dict[str, Any]:
         start_time = datetime.utcnow()
+
+        if is_inappropriate(question):
+            return {
+                "answer": "I can only assist with Jazz Business process and product queries. Please ask a work-related question.",
+                "sources": [],
+                "chunks": [],
+                "session_id": session_id,
+                "metadata": {"type": "rejected_inappropriate"},
+            }
 
         if is_conversational(question):
             return {
