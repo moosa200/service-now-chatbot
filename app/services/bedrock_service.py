@@ -2,10 +2,11 @@ import asyncio
 import json
 import logging
 import re
+import threading
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, AsyncGenerator, Dict, List, Optional, Tuple
 
 import boto3
 from botocore.config import Config
@@ -1690,6 +1691,72 @@ Answer:
             "answer": answer,
             "chunks_used": len(chunks),
         }
+
+    async def stream_from_chunks(
+        self,
+        question: str,
+        chunks: List[Dict[str, Any]],
+        max_tokens: int = 8000,
+        answer_scope: str = "focused",
+        retrieval_strategy: str = "standard",
+    ) -> AsyncGenerator[str, None]:
+        """
+        Async generator that yields text tokens from Claude as they arrive.
+        Uses invoke_model_with_response_stream via a thread+queue bridge so the
+        synchronous boto3 event iterator never blocks the FastAPI event loop.
+        Yields empty string as a no-op sentinel on the rare case of an empty
+        delta; callers should skip empty yields.
+        """
+        if not chunks:
+            yield "I could not find enough relevant information in the ProcessHub sources for this question."
+            return
+
+        prompt = self._build_generation_prompt(question, chunks, answer_scope, retrieval_strategy)
+
+        body = json.dumps({
+            "anthropic_version": "bedrock-2023-05-31",
+            "max_tokens": max_tokens,
+            "temperature": 0.2,
+            "messages": [{"role": "user", "content": prompt}],
+        })
+
+        queue: asyncio.Queue = asyncio.Queue()
+        loop = asyncio.get_event_loop()
+
+        def _run_stream() -> None:
+            try:
+                response = self.bedrock_runtime.invoke_model_with_response_stream(
+                    modelId=settings.BEDROCK_MODEL_ARN,
+                    body=body,
+                    contentType="application/json",
+                    accept="application/json",
+                )
+                for event in response["body"]:
+                    raw = event.get("chunk", {}).get("bytes", b"")
+                    if not raw:
+                        continue
+                    parsed = json.loads(raw.decode("utf-8"))
+                    if (
+                        parsed.get("type") == "content_block_delta"
+                        and parsed.get("delta", {}).get("type") == "text_delta"
+                    ):
+                        text = parsed["delta"].get("text", "")
+                        if text:
+                            loop.call_soon_threadsafe(queue.put_nowait, text)
+            except Exception as e:
+                logger.error("Bedrock stream error: %s", e, exc_info=True)
+                loop.call_soon_threadsafe(queue.put_nowait, f"\n\n[Stream error: {e}]")
+            finally:
+                loop.call_soon_threadsafe(queue.put_nowait, None)
+
+        t = threading.Thread(target=_run_stream, daemon=True)
+        t.start()
+
+        while True:
+            token = await queue.get()
+            if token is None:
+                break
+            yield token
 
     # -------------------------------------------------------------------------
     # Chat

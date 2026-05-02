@@ -398,6 +398,27 @@
             margin-top: 8px;
             letter-spacing: 0.2px;
         }
+
+        .stream-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 14px;
+            background: #6c63ff;
+            vertical-align: middle;
+            margin-left: 2px;
+            animation: blink-cursor 0.8s step-end infinite;
+        }
+
+        @keyframes blink-cursor {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .stream-error {
+            margin-top: 10px;
+            color: #f87171;
+            font-size: 12px;
+        }
     </style>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
@@ -442,6 +463,7 @@
 
 <script>
 const CHAT_API_URL = "/api/v1/chat";
+const STREAM_API_URL = "/api/v1/chat/stream";
 const RETRIEVE_API_URL = "/api/v1/retrieve";
 
 function autoResize(el) {
@@ -458,15 +480,19 @@ async function sendQuestion() {
     if (!question) return;
 
     addUserMessage(question);
-    const thinking = addThinking("Searching knowledge base");
 
     input.value = "";
     input.style.height = "auto";
     sendBtn.disabled = true;
     retrieveBtn.disabled = true;
 
+    // Create bot bubble immediately with a streaming cursor
+    const { row, bubble } = addStreamingBotBubble();
+    let accumulated = "";
+    let sourcesRendered = false;
+
     try {
-        const res = await fetch(CHAT_API_URL, {
+        const res = await fetch(STREAM_API_URL, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -480,14 +506,44 @@ async function sendQuestion() {
             throw new Error(`API Error ${res.status}: ${errorText}`);
         }
 
-        const data = await res.json();
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let lineBuffer = "";
 
-        thinking.remove();
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
 
-        addBotMessage(data.answer || "", data.sources || []);
+            lineBuffer += decoder.decode(value, { stream: true });
+            const lines = lineBuffer.split("\n");
+            lineBuffer = lines.pop(); // keep incomplete line
+
+            for (const line of lines) {
+                if (!line.startsWith("data: ")) continue;
+                let event;
+                try { event = JSON.parse(line.slice(6)); } catch { continue; }
+
+                if (event.type === "token") {
+                    accumulated += event.text;
+                    bubble.innerHTML = marked.parse(accumulated) + '<span class="stream-cursor"></span>';
+                    scrollBottom();
+                } else if (event.type === "sources") {
+                    sourcesRendered = true;
+                    bubble.innerHTML = marked.parse(accumulated) + buildSourcesHtml(event.sources || []);
+                    scrollBottom();
+                } else if (event.type === "error") {
+                    bubble.innerHTML = marked.parse(accumulated) + `<div class="stream-error">Error: ${escapeHtml(event.message)}</div>`;
+                    scrollBottom();
+                } else if (event.type === "done") {
+                    if (!sourcesRendered) {
+                        bubble.innerHTML = marked.parse(accumulated);
+                    }
+                }
+            }
+        }
 
     } catch (err) {
-        thinking.remove();
+        row.remove();
         addErrorMessage(err.message);
     } finally {
         sendBtn.disabled = false;
@@ -624,6 +680,27 @@ function addBotMessage(text, sources) {
     scrollBottom();
 
     return row;
+}
+
+function addStreamingBotBubble() {
+    const row = document.createElement("div");
+    row.className = "message-row";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble bot";
+    bubble.innerHTML = '<span class="stream-cursor"></span>';
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar bot-avatar";
+    avatar.textContent = "✦";
+
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+
+    document.getElementById("messages").appendChild(row);
+    scrollBottom();
+
+    return { row, bubble };
 }
 
 function addThinking(message = "Searching knowledge base") {
