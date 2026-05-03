@@ -118,15 +118,15 @@ def main():
 
         results = retrieve(client, query)
 
-        h1  = hit(results, expected, 1)
-        h3  = hit(results, expected, 3)
-        h5  = hit(results, expected, 5)
+        h1  = hit(results, expected, 1)  if expected else None
+        h3  = hit(results, expected, 3)  if expected else None
+        h5  = hit(results, expected, 5)  if expected else None
         top_score    = round(results[0]["score"], 4) if results else 0.0
         top_1_source = results[0]["filename"] if results else ""
         top_3_sources = " | ".join(r["filename"] for r in results[:3])
         top_5_sources = " | ".join(r["filename"] for r in results[:5])
 
-        status = "  HIT@1" if h1 else ("  HIT@3" if h3 else ("  HIT@5" if h5 else "  MISS"))
+        status = "  HIT@1" if h1 else ("  HIT@3" if h3 else ("  HIT@5" if h5 else ("  N/A" if h1 is None else "  MISS")))
         print(f"       top-1: {top_1_source}  score={top_score}{status}\n")
 
         records.append({
@@ -166,11 +166,13 @@ def main():
     print("-" * len(header))
 
     def summarise(rows):
-        n    = len(rows)
-        h1   = sum(1 for r in rows if r["hit_at_1"]) / n * 100
-        h3   = sum(1 for r in rows if r["hit_at_3"]) / n * 100
-        h5   = sum(1 for r in rows if r["hit_at_5"]) / n * 100
-        avg  = sum(r["top_score"] for r in rows) / n
+        scored = [r for r in rows if r["hit_at_1"] is not None]
+        n      = len(rows)
+        ns     = len(scored)
+        h1   = sum(1 for r in scored if r["hit_at_1"]) / ns * 100 if ns else 0
+        h3   = sum(1 for r in scored if r["hit_at_3"]) / ns * 100 if ns else 0
+        h5   = sum(1 for r in scored if r["hit_at_5"]) / ns * 100 if ns else 0
+        avg  = sum(r["top_score"] for r in rows) / n if n else 0
         return n, h1, h3, h5, avg
 
     for cat in categories:

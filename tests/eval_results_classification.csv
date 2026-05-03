@@ -1,0 +1,57 @@
+query,category,all_correct,expected_product,actual_product,product_match,expected_section,actual_section,section_match,expected_retrieval_strategy,actual_retrieval_strategy,retrieval_strategy_match,expected_answer_scope,actual_answer_scope,answer_scope_match
+device issuance process,generic_short,True,,,,Devices,Devices,True,single_document,single_document,True,comprehensive,comprehensive,True
+bolton,generic_short,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+base plans,generic_short,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+how to issue device,generic_short,True,,,,Devices,Devices,True,single_document,single_document,True,comprehensive,comprehensive,True
+DOI process,generic_short,False,,,,Devices,Onboarding Processes,False,single_document,single_document,True,comprehensive,comprehensive,True
+FOC devices,generic_short,False,,gsm,,Devices,Devices,True,standard,single_document,False,focused,focused,True
+credit evaluation steps,specific_process,True,,,,Credit Evaluation,Credit Evaluation,True,single_document,single_document,True,comprehensive,comprehensive,True
+TAT for device on upfront payment,specific_process,True,,,,Devices,Devices,True,multi_document,multi_document,True,focused,focused,True
+customer acknowledgment escalation policy,specific_process,False,,,,"Post Sales, CX and Escalation handling","Post Sales, CX and Escalation handling",True,standard,single_document,False,focused,focused,True
+verification for requests above 1 million,specific_process,False,,,,Devices,Credit Evaluation,False,standard,standard,True,focused,focused,True
+plan downgrade policy DOI,specific_process,False,,gsm,,Devices,Products,False,standard,single_document,False,focused,focused,True
+who approves activation and charging exceptions,specific_process,False,,,,Devices,,False,single_document,single_document,True,focused,comprehensive,False
+voice net max price,specific_fact,True,gsm,gsm,True,Products,Products,True,standard,standard,True,brief,brief,True
+SMS Ultimate charges,specific_fact,True,gsm,gsm,True,Products,Products,True,standard,standard,True,brief,brief,True
+USSD for data liberty,specific_fact,True,gsm,gsm,True,Products,Products,True,standard,standard,True,brief,brief,True
+BIZZ 1500 price and minutes,xlsx_retrieval,True,gsm,gsm,True,Products,Products,True,standard,standard,True,brief,brief,True
+Pro 2200 security deposit,xlsx_retrieval,False,gsm,fixed,False,Products,Credit Evaluation,False,standard,standard,True,brief,brief,True
+Punjab Bar Council package 5,xlsx_retrieval,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+NTC Elite 4000 data allowance,xlsx_retrieval,True,gsm,gsm,True,Products,Products,True,standard,standard,True,brief,brief,True
+Europe IDD bolton minutes,xlsx_retrieval,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+quantica onboarding process,onboarding,True,quantica,quantica,True,Onboarding Processes,Onboarding Processes,True,single_document,single_document,True,comprehensive,comprehensive,True
+Quantica TATS,tats,False,quantica,quantica,True,"Post Sales, CX and Escalation handling",Other,False,multi_document,multi_document,True,focused,focused,True
+Cloud lifecycle,overview,False,cloud,cloud,True,Onboarding Processes,Other,False,multi_document,overview,False,overview,overview,True
+overall cloud tats,tats,False,cloud,cloud,True,"Post Sales, CX and Escalation handling",Other,False,multi_document,multi_document,True,focused,focused,True
+gsm packages,product_query,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+bolton packages,product_query,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+voice bolton,product_query,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+boltons,generic_short,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+bundles,generic_short,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+how to lock multiproducts,servicenow,True,,multiproducts,,ServiceNow Lead Management,ServiceNow Lead Management,True,single_document,single_document,True,comprehensive,comprehensive,True
+fixed communication,product_query,False,fixed,fixed,True,Products,Products,True,multi_document,overview,False,overview,overview,True
+how to lock fixed,servicenow,False,fixed,fixed,True,ServiceNow Lead Management,Onboarding Processes,False,single_document,single_document,True,comprehensive,comprehensive,True
+jbc onboarding process,onboarding,True,,,,Onboarding Processes,Onboarding Processes,True,single_document,single_document,True,comprehensive,comprehensive,True
+SD tats,tats,False,,,,"Post Sales, CX and Escalation handling",,False,multi_document,multi_document,True,focused,focused,True
+M2M service now flow,servicenow,True,m2m,m2m,True,ServiceNow Lead Management,ServiceNow Lead Management,True,single_document,single_document,True,comprehensive,comprehensive,True
+Office 365 order fulfilment process,specific_process,False,cloud,cloud,True,Products,Onboarding Processes,False,single_document,single_document,True,comprehensive,comprehensive,True
+how to onboard cloud customer on servicenow,specific_process,True,cloud,cloud,True,ServiceNow Lead Management,ServiceNow Lead Management,True,single_document,single_document,True,comprehensive,comprehensive,True
+fixed customer onboarding process,specific_process,True,fixed,fixed,True,Onboarding Processes,Onboarding Processes,True,single_document,single_document,True,comprehensive,comprehensive,True
+Jazz Biz View onboarding process,specific_process,False,m2m,,False,Products,Onboarding Processes,False,single_document,single_document,True,comprehensive,comprehensive,True
+CPaaS onboarding process,specific_process,True,quantica,quantica,True,Onboarding Processes,Onboarding Processes,True,single_document,single_document,True,comprehensive,comprehensive,True
+manual invoice process steps,specific_process,True,,,,Billing,Billing,True,single_document,single_document,True,comprehensive,comprehensive,True
+how to pay bill through IBFT,specific_process,True,,,,Billing,Billing,True,single_document,single_document,True,comprehensive,comprehensive,True
+enterprise solutions credit policy,overview,False,,,,Credit Evaluation,Credit Evaluation,True,overview,single_document,False,overview,overview,True
+eSIM process jazz business,specific_process,False,,gsm,,Number Management,Onboarding Processes,False,single_document,single_document,True,comprehensive,comprehensive,True
+international roaming overview,overview,True,,gsm,,Roaming,Roaming,True,overview,overview,True,overview,overview,True
+customer escalation matrix TATs,overview,True,,,,"Post Sales, CX and Escalation handling","Post Sales, CX and Escalation handling",True,multi_document,multi_document,True,focused,focused,True
+dispute management process,specific_process,False,,,,"Post Sales, CX and Escalation handling",Billing,False,single_document,single_document,True,comprehensive,comprehensive,True
+MNP porting process,specific_process,False,,gsm,,"Post Sales, CX and Escalation handling",Number Management,False,single_document,single_document,True,comprehensive,comprehensive,True
+SME onboarding process,specific_process,True,,,,Onboarding Processes,Onboarding Processes,True,single_document,single_document,True,comprehensive,comprehensive,True
+GSM deposit waiver activation process,specific_process,False,gsm,gsm,True,Products,Onboarding Processes,False,single_document,single_document,True,comprehensive,comprehensive,True
+what is Garaj Drive,overview,False,cloud,cloud,True,Products,Products,True,standard,overview,False,overview,overview,True
+change of SIM process,specific_process,False,,gsm,,Change Management,Onboarding Processes,False,single_document,single_document,True,comprehensive,comprehensive,True
+compare GSM and fixed onboarding,multi_doc,False,,gsm,,Onboarding Processes,Onboarding Processes,True,multi_document,single_document,False,comprehensive,comprehensive,True
+boltons packges gsm,typo,True,gsm,gsm,True,Products,Products,True,multi_document,multi_document,True,overview,overview,True
+esim e-sim jazz biz,typo,False,,gsm,,Number Management,Products,False,standard,single_document,False,focused,comprehensive,False
+service now servicenow lead mgmt,typo,False,,,,ServiceNow Lead Management,ServiceNow Lead Management,True,single_document,single_document,True,focused,comprehensive,False

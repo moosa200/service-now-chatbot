@@ -8,7 +8,7 @@ import logging
 from typing import Optional, List, Dict, Any
 
 from app.models.chat import ChatRequest, ChatResponse
-from app.services.bedrock_service import BedrockService, is_inappropriate, is_conversational
+from app.services.bedrock_service import BedrockService
 
 logger = logging.getLogger(__name__)
 
@@ -95,16 +95,6 @@ async def chat_stream_endpoint(
     username: str = Depends(verify_credentials)
 ):
     async def generate():
-        if is_inappropriate(request.question):
-            yield f"data: {json.dumps({'type': 'token', 'text': 'I can only assist with Jazz Business process and product queries. Please ask a work-related question.'})}\n\n"
-            yield f"data: {json.dumps({'type': 'done'})}\n\n"
-            return
-
-        if is_conversational(request.question):
-            yield f"data: {json.dumps({'type': 'token', 'text': 'Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?'})}\n\n"
-            yield f"data: {json.dumps({'type': 'done'})}\n\n"
-            return
-
         try:
             retrieval = await bedrock_service.retrieve_only(question=request.question)
             chunks = retrieval["chunks"]

@@ -148,7 +148,6 @@ PACKAGE_TERMS = {
     "plans",
     "rates",
     "pricing",
-    "price",
 }
 
 TAT_TERMS = {
@@ -207,39 +206,6 @@ class RetrievalAttempt:
 # =============================================================================
 # BASIC HELPERS
 # =============================================================================
-
-_INAPPROPRIATE_PATTERNS = re.compile(
-    r"\b(fuck|shit|bitch|cunt|dick|cock|pussy|sex|porn|nude|naked|boobs|tits|nipple|masturbat|orgasm|erection)\b",
-    re.IGNORECASE,
-)
-
-
-def is_conversational(question: str) -> bool:
-    q = re.sub(r"[^a-z0-9\s]", "", question.lower().strip())
-    q = re.sub(r"\s+", " ", q).strip()
-    q = re.sub(r"\br\b", "are", q)
-    q = re.sub(r"\bu\b", "you", q)
-    return q in {
-        "hi",
-        "hello",
-        "hey",
-        "how are you",
-        "good morning",
-        "good afternoon",
-        "good evening",
-        "who are you",
-        "what are you",
-        "what can you do",
-        "help",
-        "thanks",
-        "thank you",
-        "ok",
-        "okay",
-    }
-
-
-def is_inappropriate(question: str) -> bool:
-    return bool(_INAPPROPRIATE_PATTERNS.search(question))
 
 
 def normalize_query(query: str) -> str:
@@ -427,7 +393,7 @@ class BedrockService:
             rule_confidence = 0.88
 
         elif _contains_any(q, TAT_TERMS):
-            answer_scope = "comprehensive"
+            answer_scope = "focused"
             retrieval_strategy = "multi_document"
             main_category = "Process Repository"
             kb_domain = _PRODUCT_TO_KB_DOMAIN.get(product_family) if product_family else None
@@ -435,7 +401,7 @@ class BedrockService:
             rule_confidence = 0.90
 
         elif _contains_any(q, PACKAGE_TERMS):
-            answer_scope = "comprehensive"
+            answer_scope = "overview"
             retrieval_strategy = "multi_document"
             main_category = "Process Repository"
             kb_domain = _PRODUCT_TO_KB_DOMAIN.get(product_family) if product_family else None
@@ -514,19 +480,19 @@ kb_domain: {json.dumps(ALLOWED_METADATA["kb_domain"])}
 kb_domain is the most reliable filter field. It is the rightmost leaf segment of the knowledge_base path.
 Use kb_domain instead of section for domain-level filtering whenever possible.
 
-Answer scopes:
-- brief
-- overview
-- focused
-- comprehensive
+Answer scopes — choose based on what the user actually needs:
+- brief: single specific fact, number, price, code, or status (e.g. "what is the USSD code", "voice net max price", "SMS Ultimate charges", "NTC Elite 4000 data allowance")
+- overview: high-level summary of a topic, product, or domain (e.g. "what is Garaj Drive", "international roaming overview", "enterprise solutions credit policy", "Cloud lifecycle")
+- focused: a targeted question about a specific aspect, condition, or policy (e.g. "FOC devices", "who approves exceptions", "plan downgrade policy")
+- comprehensive: step-by-step how-to, full process, workflow, or procedure (e.g. "how to issue device", "eSIM process", "MNP porting process", "CPaaS onboarding process")
 
 Retrieval strategies:
-- overview
-- standard
-- single_document
-- multi_document
-- portal_lookup
-- supporting_document_lookup
+- overview: broad topic or product overview needing multiple sections
+- standard: short factual lookup, single specific value (use with brief scope)
+- single_document: one specific process/procedure document needed
+- multi_document: packages, TATs, or comparisons spanning multiple docs
+- portal_lookup: portal links, URLs, forms
+- supporting_document_lookup: templates, agreements, annexures
 
 Return this exact JSON:
 {{
@@ -1167,7 +1133,7 @@ User question:
         )
 
         if llm_scope == "overview":
-            return "overview", False, "overview"
+            return "overview", False, strategy
 
         if llm_scope == "brief":
             return "brief", False, strategy
@@ -1768,24 +1734,6 @@ Answer:
         num_results: int = 10,
     ) -> Dict[str, Any]:
         start_time = datetime.utcnow()
-
-        if is_inappropriate(question):
-            return {
-                "answer": "I can only assist with Jazz Business process and product queries. Please ask a work-related question.",
-                "sources": [],
-                "chunks": [],
-                "session_id": session_id,
-                "metadata": {"type": "rejected_inappropriate"},
-            }
-
-        if is_conversational(question):
-            return {
-                "answer": "Hi there! I am Bizzy, your ProcessHub assistant. What can I help you with today?",
-                "sources": [],
-                "chunks": [],
-                "session_id": session_id,
-                "metadata": {"type": "conversational"},
-            }
 
         retrieval = await self.retrieve_only(
             question=question,
